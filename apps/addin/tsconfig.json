@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "module": "ES2020",
+    "moduleResolution": "bundler",
+    "jsx": "react",
+    "strict": true,
+    "noImplicitReturns": true,
+    "noUnusedParameters": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "forceConsistentCasingInFileNames": true,
+    "sourceMap": true,
+    "rootDir": "src",
+    "outDir": "dist",
+    // Since TypeScript 6, global type packages must be listed. office-js gives us
+    // the `Office` and `Word` globals; node gives `module`/`require` for hot reload.
+    "types": ["office-js", "node"]
+  },
+  "include": ["src"]
+}
