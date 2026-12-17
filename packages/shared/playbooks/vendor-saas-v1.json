@@ -1,0 +1,198 @@
+{
+  "id": "vendor-saas",
+  "name": "SaaS Vendor Standard Playbook",
+  "version": 1,
+  "perspective": "We are the vendor (service provider) in a B2B SaaS or services agreement, reviewing a contract drafted by the customer.",
+  "clauseTypes": [
+    {
+      "id": "limitation_of_liability",
+      "label": "Limitation of Liability",
+      "description": "Caps the amount one party can recover from the other and excludes certain kinds of damages.",
+      "cuadCategories": ["Cap On Liability", "Uncapped Liability"]
+    },
+    {
+      "id": "indemnification",
+      "label": "Indemnification",
+      "description": "One party promises to defend the other against third-party claims and pay the resulting losses.",
+      "cuadCategories": []
+    },
+    {
+      "id": "termination_for_convenience",
+      "label": "Termination for Convenience",
+      "description": "Lets a party end the contract without the other party having done anything wrong.",
+      "cuadCategories": ["Termination For Convenience"]
+    },
+    {
+      "id": "auto_renewal",
+      "label": "Auto-Renewal",
+      "description": "Extends the contract automatically at the end of its term unless a party gives notice.",
+      "cuadCategories": ["Renewal Term", "Notice Period To Terminate Renewal"]
+    },
+    {
+      "id": "assignment_change_of_control",
+      "label": "Assignment / Change of Control",
+      "description": "Says whether a party can transfer the contract to someone else, including when the company is sold.",
+      "cuadCategories": ["Anti-Assignment", "Change Of Control"]
+    },
+    {
+      "id": "governing_law",
+      "label": "Governing Law",
+      "description": "Chooses which jurisdiction's law applies and where disputes are heard.",
+      "cuadCategories": ["Governing Law"]
+    },
+    {
+      "id": "ip_ownership",
+      "label": "IP Ownership",
+      "description": "Decides who owns the intellectual property created or used under the contract.",
+      "cuadCategories": ["Ip Ownership Assignment", "Joint Ip Ownership"]
+    },
+    {
+      "id": "non_compete",
+      "label": "Non-Compete / Exclusivity",
+      "description": "Restricts a party from working with competitors or other customers.",
+      "cuadCategories": ["Non-Compete", "Exclusivity"]
+    }
+  ],
+  "rules": [
+    {
+      "id": "LOL-01",
+      "clauseType": "limitation_of_liability",
+      "title": "Liability cap must exist",
+      "rule": "The contract must contain a cap on the vendor's total aggregate liability. Flag if there is no cap, or if the vendor's liability is stated to be unlimited.",
+      "rationale": "Without a cap, one bad incident could cost more than the whole customer relationship is worth, or even sink the company.",
+      "severity": "high",
+      "preferredLanguage": "EXCEPT FOR A PARTY'S PAYMENT OBLIGATIONS, EACH PARTY'S TOTAL AGGREGATE LIABILITY ARISING OUT OF OR RELATED TO THIS AGREEMENT SHALL NOT EXCEED THE FEES PAID AND PAYABLE BY CUSTOMER IN THE TWELVE (12) MONTHS PRECEDING THE EVENT GIVING RISE TO THE CLAIM.",
+      "fallbackPosition": "A cap may be any fixed amount, provided one exists and it applies to the vendor's aggregate liability."
+    },
+    {
+      "id": "LOL-02",
+      "clauseType": "limitation_of_liability",
+      "title": "Cap no higher than 12 months' fees",
+      "rule": "The vendor's liability cap must be no higher than the fees paid or payable in the 12 months before the claim. Flag caps set at a multiple of annual fees, at total contract value, or at a fixed amount larger than 12 months' fees.",
+      "rationale": "12 months' fees is the market standard for SaaS. It ties our risk to what we actually earn from this customer.",
+      "severity": "high",
+      "preferredLanguage": "SHALL NOT EXCEED THE FEES PAID AND PAYABLE BY CUSTOMER IN THE TWELVE (12) MONTHS PRECEDING THE EVENT GIVING RISE TO THE CLAIM.",
+      "fallbackPosition": "Up to 2x the 12-month fees for data-protection breaches only (a 'super-cap'); 12 months' fees for everything else."
+    },
+    {
+      "id": "LOL-03",
+      "clauseType": "limitation_of_liability",
+      "title": "Exclude indirect and consequential damages",
+      "rule": "The clause must exclude liability for indirect, incidental, special, consequential and punitive damages, and for lost profits, revenue or data. Flag if this exclusion is missing or applies only to the customer.",
+      "rationale": "Indirect losses such as the customer's lost profits are unpredictable and can be many times the contract value.",
+      "severity": "medium",
+      "preferredLanguage": "IN NO EVENT SHALL EITHER PARTY BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL OR PUNITIVE DAMAGES, OR FOR ANY LOSS OF PROFITS, REVENUE OR DATA, HOWEVER CAUSED, EVEN IF ADVISED OF THEIR POSSIBILITY.",
+      "fallbackPosition": "Accept a carve-out from the exclusion for breach of confidentiality, as long as that carve-out stays subject to the liability cap."
+    },
+    {
+      "id": "IND-01",
+      "clauseType": "indemnification",
+      "title": "Vendor indemnity limited to IP infringement",
+      "rule": "The vendor's indemnity must cover only third-party claims that the service infringes intellectual property rights. Flag indemnities that cover any breach of the agreement, the customer's own losses (first-party claims), or the vendor's negligence generally.",
+      "rationale": "A broad indemnity is effectively unlimited insurance for the customer and often sits outside the liability cap.",
+      "severity": "high",
+      "preferredLanguage": "Vendor shall defend Customer against any claim by a third party alleging that the Service, as provided by Vendor, infringes that third party's intellectual property rights, and shall pay any damages finally awarded or agreed in settlement.",
+      "fallbackPosition": "Also accept an indemnity for third-party claims caused by the vendor's gross negligence or wilful misconduct."
+    },
+    {
+      "id": "IND-02",
+      "clauseType": "indemnification",
+      "title": "Standard indemnity procedure",
+      "rule": "Any indemnity the vendor gives must require the customer to (a) notify the vendor promptly of the claim, (b) give the vendor sole control of the defence and settlement, and (c) reasonably cooperate. Flag if any of the three is missing.",
+      "rationale": "If we pay for a claim, we need to control how it is fought and settled, or the customer can run up costs on our account.",
+      "severity": "medium",
+      "preferredLanguage": "The indemnified party shall (a) promptly notify the indemnifying party in writing of the claim, (b) give the indemnifying party sole control of its defence and settlement, and (c) provide reasonable cooperation at the indemnifying party's expense.",
+      "fallbackPosition": "Accept a requirement that the vendor may not settle a claim that admits fault on the customer's behalf without the customer's consent."
+    },
+    {
+      "id": "TFC-01",
+      "clauseType": "termination_for_convenience",
+      "title": "Convenience termination: notice and no refund",
+      "rule": "If the customer may terminate for convenience, it must give at least 30 days' written notice and must not receive a refund of prepaid fees. Flag a shorter notice period, a refund obligation, or a convenience right with no notice period.",
+      "rationale": "Our revenue forecasts and pricing assume the customer pays for the term it signed up for.",
+      "severity": "medium",
+      "preferredLanguage": "Customer may terminate this Agreement for convenience on at least thirty (30) days' prior written notice. Fees paid or payable for the then-current subscription term are non-refundable.",
+      "fallbackPosition": "Accept a pro-rata refund of prepaid fees if termination falls in the first 90 days of the initial term."
+    },
+    {
+      "id": "REN-01",
+      "clauseType": "auto_renewal",
+      "title": "Subscription auto-renews",
+      "rule": "The subscription should renew automatically for successive 12-month terms unless either party gives at least 30 days' notice before the end of the current term. Flag if there is no auto-renewal, or if renewal requires the customer's affirmative action.",
+      "rationale": "Auto-renewal keeps customers from lapsing by accident and makes recurring revenue predictable.",
+      "severity": "low",
+      "preferredLanguage": "This Agreement shall automatically renew for successive twelve (12) month terms unless either party gives written notice of non-renewal at least thirty (30) days before the end of the then-current term.",
+      "fallbackPosition": "Accept a non-renewal notice period of up to 60 days."
+    },
+    {
+      "id": "REN-02",
+      "clauseType": "auto_renewal",
+      "title": "Price may increase on renewal",
+      "rule": "The vendor must be able to increase fees on renewal. Flag a price freeze for renewal terms, or a cap on renewal increases below 5%.",
+      "rationale": "Our costs rise over time. A permanent price freeze slowly turns a profitable customer into a loss.",
+      "severity": "low",
+      "preferredLanguage": "Vendor may increase the fees for any renewal term by giving Customer written notice at least sixty (60) days before the start of that renewal term.",
+      "fallbackPosition": "Accept a cap on renewal increases of the greater of 5% and the change in CPI."
+    },
+    {
+      "id": "ASN-01",
+      "clauseType": "assignment_change_of_control",
+      "title": "Vendor may assign on merger or sale",
+      "rule": "The vendor must be able to assign the agreement without consent to an affiliate or to a successor in a merger, acquisition or sale of all or substantially all of its assets. Flag any clause that requires the customer's consent for these transfers.",
+      "rationale": "If the customer must consent, it can block or hold up a sale of our company.",
+      "severity": "high",
+      "preferredLanguage": "Either party may assign this Agreement without the other party's consent to an affiliate or to a successor in connection with a merger, acquisition, corporate reorganisation, or sale of all or substantially all of its assets.",
+      "fallbackPosition": "Accept a carve-out preventing assignment to a direct competitor of the customer."
+    },
+    {
+      "id": "ASN-02",
+      "clauseType": "assignment_change_of_control",
+      "title": "No customer exit on vendor change of control",
+      "rule": "The customer must not have a right to terminate, or to renegotiate fees, because the vendor undergoes a change of control. Flag any such termination or renegotiation right.",
+      "rationale": "Buyers value our company by its contracts. A change-of-control exit lets customers walk away exactly when we are being acquired.",
+      "severity": "medium",
+      "preferredLanguage": "A change of control of either party shall not by itself give the other party any right to terminate or modify this Agreement.",
+      "fallbackPosition": "Accept a termination right only if the vendor is acquired by a direct competitor of the customer."
+    },
+    {
+      "id": "GOV-01",
+      "clauseType": "governing_law",
+      "title": "Approved governing law and forum",
+      "rule": "The governing law must be the State of New York or the State of Delaware, and disputes must be heard exclusively in the courts of that same state. Flag any other governing law, a forum that does not match the governing law, or a missing governing-law clause.",
+      "rationale": "Our legal team knows these laws well, and fighting a dispute far from home is expensive.",
+      "severity": "medium",
+      "preferredLanguage": "This Agreement is governed by the laws of the State of New York, without regard to its conflict-of-laws principles. The state and federal courts located in New York County, New York have exclusive jurisdiction over any dispute arising out of this Agreement.",
+      "fallbackPosition": "Accept the law of England and Wales with the exclusive jurisdiction of the English courts, for customers based in the UK or EU."
+    },
+    {
+      "id": "IP-01",
+      "clauseType": "ip_ownership",
+      "title": "Vendor keeps its platform IP",
+      "rule": "The vendor must keep all rights in its service, software, pre-existing materials, and any improvements or derivative works of them. Flag any assignment of vendor IP to the customer, 'work made for hire' language covering the service, or joint ownership of the platform.",
+      "rationale": "Our software is the product we sell to every customer. If one customer owns any part of it, we can no longer sell it freely.",
+      "severity": "high",
+      "preferredLanguage": "As between the parties, Vendor owns all right, title and interest in and to the Service, the underlying software, and all improvements, enhancements and derivative works of them. Nothing in this Agreement assigns any of Vendor's intellectual property to Customer.",
+      "fallbackPosition": "Accept customer ownership of custom deliverables built only for the customer, provided they contain no vendor platform code."
+    },
+    {
+      "id": "IP-02",
+      "clauseType": "ip_ownership",
+      "title": "Vendor may use customer feedback",
+      "rule": "The vendor must be free to use any suggestions or feedback the customer gives about the service, without payment or attribution. Flag if feedback is treated as customer confidential information or customer IP.",
+      "rationale": "Customers suggest features all the time. We need to build them without worrying that the customer later claims to own them.",
+      "severity": "low",
+      "preferredLanguage": "Customer grants Vendor a worldwide, perpetual, irrevocable, royalty-free licence to use and incorporate into the Service any suggestions or feedback provided by Customer.",
+      "fallbackPosition": "Accept that feedback will not identify the customer by name."
+    },
+    {
+      "id": "NC-01",
+      "clauseType": "non_compete",
+      "title": "No restriction on serving other customers",
+      "rule": "The vendor must not be restricted from providing its services to any other person, including the customer's competitors, and must not grant the customer exclusivity. Flag any non-compete or exclusivity restriction on the vendor.",
+      "rationale": "We sell the same product to many companies in the same industry. A non-compete with one customer would close off a whole market.",
+      "severity": "high",
+      "preferredLanguage": "Nothing in this Agreement restricts Vendor from providing any products or services to any other person, including competitors of Customer.",
+      "fallbackPosition": "Accept a commitment not to use the customer's confidential information to benefit its competitors."
+    }
+  ]
+}

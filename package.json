@@ -1,0 +1,14 @@
+{
+  "name": "contract-review",
+  "private": true,
+  "description": "AI contract-review add-in for Microsoft Word",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "validate:playbook": "npm run validate:playbook -w @contract-review/shared",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}
