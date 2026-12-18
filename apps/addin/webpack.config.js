@@ -31,6 +31,8 @@ module.exports = async (env, options) => {
     },
     resolve: {
       extensions: [".ts", ".tsx", ".html", ".js"],
+      // The shared package uses ESM-style imports ("./playbook.js") that point at .ts files.
+      extensionAlias: { ".js": [".ts", ".js"] },
     },
     module: {
       rules: [
@@ -96,6 +98,10 @@ module.exports = async (env, options) => {
     ],
     devServer: {
       hot: true,
+      // The pane is served over HTTPS and a page on HTTPS may not call plain HTTP
+      // ("mixed content"). Forwarding /trpc to the API keeps everything on one origin,
+      // so we need neither a certificate on the API nor CORS.
+      proxy: [{ context: ["/trpc"], target: "http://localhost:4000" }],
       headers: {
         "Access-Control-Allow-Origin": "*",
       },

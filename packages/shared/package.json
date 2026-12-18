@@ -17,5 +17,9 @@
     "@types/node": "^26.6.12",
     "tsx": "^4.23.16",
     "vitest": "^4.1.12"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./bundled": "./src/bundled.ts"
   }
 }

@@ -10,6 +10,7 @@
     "validate:playbook": "npm run validate:playbook -w @contract-review/shared",
     "addin:start": "npm run start -w @contract-review/addin",
     "addin:stop": "npm run stop -w @contract-review/addin",
+    "server:dev": "npm run dev -w @contract-review/server",
     "test": "npm run test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present"
   },

@@ -1,0 +1,34 @@
+import type { DetectedClauseType, Playbook, RiskFlag } from "@contract-review/shared";
+
+/**
+ * The review logic depends on these interfaces, not on MongoDB. Production uses the
+ * Mongo versions (mongo.ts); tests use the in-memory versions (memory.ts). This is
+ * the "repository pattern": storage is a detail you can swap.
+ */
+
+export interface PlaybookRepository {
+  /** The newest version of a playbook, or null if no playbook has that id. */
+  getLatest(id: string): Promise<Playbook | null>;
+  /** Store one version. Storing the same id + version again replaces it. */
+  upsert(playbook: Playbook): Promise<void>;
+}
+
+/** Everything we keep about one analysis. */
+export interface NewReview {
+  playbookId: string;
+  playbookVersion: number;
+  clauseText: string;
+  /** sha256 of the clause text. Phase 7 uses (hash, playbook version) as a cache key. */
+  clauseHash: string;
+  clauseType: DetectedClauseType;
+  flags: RiskFlag[];
+  model: string;
+  usage: { inputTokens: number; outputTokens: number; cacheReadTokens: number };
+  latencyMs: number;
+  createdAt: Date;
+}
+
+export interface ReviewRepository {
+  /** Saves the review and returns its id. */
+  insert(review: NewReview): Promise<string>;
+}
