@@ -1,0 +1,20 @@
+# Render blueprint for the API (https://render.com/docs/blueprint-spec).
+# Render → New → Blueprint → pick this repo. Secrets marked `sync: false` are
+# entered in the Render dashboard; they never live in the repo.
+services:
+  - type: web
+    name: contract-review-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm run server:start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: MONGODB_URI          # Atlas connection string; allow Render's IPs in Atlas Network Access
+        sync: false
+      - key: ANTHROPIC_API_KEY    # read by the Anthropic SDK, never by our code
+        sync: false
+      - key: CORS_ORIGINS         # the add-in's origin, e.g. https://<user>.github.io
+        sync: false

@@ -20,6 +20,7 @@ const analysis = (reviewId: string, flags: RiskFlag[]): ClauseAnalysis => ({
   flags,
   playbook: { id: "vendor-saas", version: 1 },
   model: "m",
+  cached: false,
 });
 
 const ok = (value: ClauseAnalysis): PromiseSettledResult<ClauseAnalysis> => ({ status: "fulfilled", value });

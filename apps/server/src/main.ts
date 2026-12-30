@@ -1,6 +1,13 @@
 import { BUNDLED_PLAYBOOKS, BUNDLED_PRECEDENTS } from "@contract-review/shared/bundled";
 import { loadEnv } from "./env.js";
-import { connectMongo, MongoPlaybookRepository, MongoPrecedentRepository, MongoReviewRepository } from "./db/mongo.js";
+import {
+  connectMongo,
+  MongoAnalysisCache,
+  MongoPlaybookRepository,
+  MongoPrecedentRepository,
+  MongoReviewRepository,
+} from "./db/mongo.js";
+import { CachedAnalyzer } from "./llm/cached.js";
 import { ClaudeAnalyzer } from "./llm/claude.js";
 import { createApp } from "./app.js";
 
@@ -24,9 +31,10 @@ async function main() {
   const app = createApp({
     playbooks,
     reviews: new MongoReviewRepository(db),
-    analyzer: new ClaudeAnalyzer(env.CLAUDE_MODEL),
+    // Claude (with timeout + retries) wrapped in the analysis cache.
+    analyzer: new CachedAnalyzer(new ClaudeAnalyzer(env.CLAUDE_MODEL), new MongoAnalysisCache(db), env.CLAUDE_MODEL),
     precedents,
-  });
+  }, { corsOrigins: env.CORS_ORIGINS });
 
   const server = app.listen(env.PORT, () => {
     console.log(`API listening on http://localhost:${env.PORT}/trpc (model: ${env.CLAUDE_MODEL})`);

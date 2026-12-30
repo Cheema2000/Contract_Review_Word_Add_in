@@ -7,20 +7,22 @@
   "types": "src/index.ts",
   "scripts": {
     "dev": "tsx watch src/main.ts",
+    "start": "tsx src/main.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "smoke": "tsx scripts/smoke-claude.ts"
+    "smoke": "tsx scripts/smoke-claude.ts",
+    "eval": "tsx evals/run-eval.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",
     "@contract-review/shared": "*",
     "@trpc/server": "^11.37.0",
     "express": "^4.22.3",
-    "mongodb": "^7.10.1"
+    "mongodb": "^7.10.1",
+    "tsx": "^4.23.16"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
-    "tsx": "^4.23.16",
     "vitest": "^4.1.12"
   }
 }

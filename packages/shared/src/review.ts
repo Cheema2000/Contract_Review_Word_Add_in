@@ -51,6 +51,8 @@ export const ClauseAnalysis = z.object({
   flags: z.array(RiskFlag),
   playbook: z.object({ id: z.string(), version: z.number().int() }),
   model: z.string(),
+  /** True when the answer came from the server's cache (instant and free). */
+  cached: z.boolean(),
 });
 export type ClauseAnalysis = z.infer<typeof ClauseAnalysis>;
 

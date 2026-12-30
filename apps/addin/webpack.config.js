@@ -6,7 +6,21 @@ const HtmlWebpackPlugin = require("html-webpack-plugin");
 const webpack = require("webpack");
 
 const urlDev = "https://localhost:3000/";
-const urlProd = "https://www.contoso.com/"; // CHANGE THIS TO YOUR PRODUCTION DEPLOYMENT LOCATION
+
+/**
+ * Production settings come from environment variables at build time:
+ *   ADDIN_URL  where the built files are served, e.g. https://you.github.io/Contract_Review_Word_Add_in/
+ *   API_URL    the deployed API's tRPC endpoint, e.g. https://contract-review-api.onrender.com/trpc
+ * The manifest's localhost URLs are rewritten to ADDIN_URL; API_URL is baked into the bundle.
+ */
+function productionSettings() {
+  const { ADDIN_URL, API_URL } = process.env;
+  if (!ADDIN_URL || !API_URL) {
+    throw new Error("Production build needs ADDIN_URL and API_URL. Example:\n" +
+      "  ADDIN_URL=https://you.github.io/repo/ API_URL=https://api.example.com/trpc npm run build -w @contract-review/addin");
+  }
+  return { urlProd: ADDIN_URL.endsWith("/") ? ADDIN_URL : `${ADDIN_URL}/`, apiUrl: API_URL };
+}
 
 async function getHttpsOptions() {
   const httpsOptions = await devCerts.getHttpsServerOptions();
@@ -15,6 +29,8 @@ async function getHttpsOptions() {
 
 module.exports = async (env, options) => {
   const dev = options.mode === "development";
+  // Development: same-origin /trpc, forwarded by the dev server's proxy below.
+  const { urlProd, apiUrl } = dev ? { urlProd: urlDev, apiUrl: "/trpc" } : productionSettings();
   const config = {
     devtool: "source-map",
     entry: {
@@ -91,6 +107,9 @@ module.exports = async (env, options) => {
         filename: "commands.html",
         template: "./src/commands/commands.html",
         chunks: ["polyfill", "commands"],
+      }),
+      new webpack.DefinePlugin({
+        "process.env.API_URL": JSON.stringify(apiUrl),
       }),
       new webpack.ProvidePlugin({
         Promise: ["es6-promise", "Promise"],

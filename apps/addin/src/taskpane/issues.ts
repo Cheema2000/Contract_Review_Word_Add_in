@@ -14,6 +14,8 @@ export interface Issue<C> {
 export interface DocumentReview<C> {
   issues: Issue<C>[];
   scanned: number;
+  /** Clauses answered from the server's cache (instant, free). */
+  cachedCount: number;
   /** Clauses whose analysis failed, with the first error, so failures are visible, not silent. */
   failed: { count: number; firstError?: unknown };
 }
@@ -29,6 +31,7 @@ export function buildDocumentReview<C>(
   const issues: Issue<C>[] = [];
   let failedCount = 0;
   let firstError: unknown;
+  let cachedCount = 0;
 
   results.forEach((result, index) => {
     if (result.status === "rejected") {
@@ -37,11 +40,12 @@ export function buildDocumentReview<C>(
       return;
     }
     const analysis = result.value;
+    if (analysis.cached) cachedCount++;
     for (const flag of analysis.flags) {
       issues.push({ key: `${analysis.reviewId}:${flag.ruleId}`, clause: clauses[index]!, index, analysis, flag });
     }
   });
 
   issues.sort((a, b) => SEVERITY_RANK[a.flag.severity] - SEVERITY_RANK[b.flag.severity] || a.index - b.index);
-  return { issues, scanned: clauses.length, failed: { count: failedCount, firstError } };
+  return { issues, scanned: clauses.length, cachedCount, failed: { count: failedCount, firstError } };
 }

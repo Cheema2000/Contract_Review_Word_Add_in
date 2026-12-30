@@ -186,3 +186,33 @@ describe("HTTP: the add-in's view of the API", () => {
     expect(JSON.stringify(await res.json())).toContain("at least 20 characters");
   });
 });
+
+describe("CORS", () => {
+  let server: Server;
+  let base: string;
+  beforeEach(async () => {
+    const { playbooks, reviews, analyzer, precedents } = setup();
+    server = createApp({ playbooks, reviews, analyzer, precedents }, { corsOrigins: ["https://addin.example"] }).listen(0);
+    await new Promise((resolve) => server.once("listening", resolve));
+    base = `http://localhost:${(server.address() as AddressInfo).port}`;
+  });
+  afterEach(() => server.close());
+
+  const preflight = (origin: string) =>
+    fetch(`${base}/trpc/review.analyzeClause`, {
+      method: "OPTIONS",
+      headers: { origin, "access-control-request-method": "POST", "access-control-request-headers": "content-type" },
+    });
+
+  it("allows the configured add-in origin", async () => {
+    const res = await preflight("https://addin.example");
+    expect(res.status).toBe(204);
+    expect(res.headers.get("access-control-allow-origin")).toBe("https://addin.example");
+  });
+
+  it("refuses any other origin", async () => {
+    const res = await preflight("https://evil.example");
+    expect(res.status).toBe(403);
+    expect(res.headers.get("access-control-allow-origin")).toBeNull();
+  });
+});

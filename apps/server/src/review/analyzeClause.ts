@@ -46,6 +46,7 @@ export async function analyzeClause(deps: ReviewDeps, input: AnalyzeClauseInput)
     model: result.model,
     usage: result.usage,
     latencyMs,
+    cached: result.cached ?? false,
     createdAt: new Date(),
   });
 
@@ -56,6 +57,7 @@ export async function analyzeClause(deps: ReviewDeps, input: AnalyzeClauseInput)
     flags,
     playbook: { id: playbook.id, version: playbook.version },
     model: result.model,
+    cached: result.cached ?? false,
   };
 }
 

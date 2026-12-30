@@ -24,11 +24,19 @@ export function buildModelOutputSchema(playbook: Playbook) {
 }
 export type ModelOutput = z.infer<ReturnType<typeof buildModelOutputSchema>>;
 
+/**
+ * Bump when the prompt or output schema changes in a way that changes answers: it is part
+ * of the cache key, so old cached answers stop being served.
+ */
+export const PROMPT_VERSION = 1;
+
 /** The model's answer plus what we record about the call. */
 export interface AnalyzerResult {
   output: ModelOutput;
   model: string;
   usage: { inputTokens: number; outputTokens: number; cacheReadTokens: number };
+  /** True when the answer came from our analysis cache, not a model call. */
+  cached?: boolean;
 }
 
 /** What we ask the model for when drafting a redline. */

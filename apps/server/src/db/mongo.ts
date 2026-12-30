@@ -1,6 +1,8 @@
 import { MongoClient, ObjectId, type Collection, type Db } from "mongodb";
 import { Playbook, type CuadCategory, type Precedent } from "@contract-review/shared";
 import type { NewReview, PlaybookRepository, PrecedentRepository, RedlineRecord, ReviewRepository } from "./repositories.js";
+import type { AnalysisCache } from "../llm/cached.js";
+import type { AnalyzerResult } from "../llm/analyzer.js";
 
 /**
  * MongoDB schema
@@ -13,6 +15,9 @@ import type { NewReview, PlaybookRepository, PrecedentRepository, RedlineRecord,
  *   rather than embedding a copy of all 14 rules. Each flag EMBEDS the rule title and
  *   severity it needs to display, so showing a review takes a single read.
  *
+ * analysis_cache: _id = sha256(prompt version, model, playbook id + version, clause).
+ *   A TTL index expires entries after 30 days.
+ *
  * precedents: ~100 CUAD clauses, _id = precedent id, with a TEXT index on `text`.
  *   A text index tokenizes and stems English words, so "$text" search finds clauses
  *   sharing words with the query and ranks them by relevance (textScore).
@@ -21,6 +26,7 @@ import type { NewReview, PlaybookRepository, PrecedentRepository, RedlineRecord,
 type PlaybookDoc = Playbook & { _id: string; createdAt: Date };
 type ReviewDoc = NewReview & { redlines: RedlineRecord[] };
 type PrecedentDoc = Omit<Precedent, "id"> & { _id: string };
+type CacheDoc = { _id: string; value: AnalyzerResult; createdAt: Date };
 
 export async function connectMongo(uri: string, dbName: string): Promise<{ client: MongoClient; db: Db }> {
   const client = new MongoClient(uri, { appName: "contract-review", serverSelectionTimeoutMS: 10_000 });
@@ -38,6 +44,8 @@ async function ensureIndexes(db: Db): Promise<void> {
   await reviews.createIndex({ clauseHash: 1, playbookId: 1, playbookVersion: 1 }); // cache lookups (Phase B)
   // One text index per collection. The category filter is applied to its matches.
   await db.collection<PrecedentDoc>("precedents").createIndex({ text: "text" }, { default_language: "english" });
+  // TTL index: MongoDB deletes cache entries 30 days after they were written.
+  await db.collection<CacheDoc>("analysis_cache").createIndex({ createdAt: 1 }, { expireAfterSeconds: 30 * 24 * 3600 });
 }
 
 export class MongoPlaybookRepository implements PlaybookRepository {
@@ -113,5 +121,20 @@ export class MongoPrecedentRepository implements PrecedentRepository {
     await this.col.bulkWrite(
       precedents.map(({ id, ...rest }) => ({ replaceOne: { filter: { _id: id }, replacement: rest, upsert: true } })),
     );
+  }
+}
+
+export class MongoAnalysisCache implements AnalysisCache {
+  private readonly col: Collection<CacheDoc>;
+  constructor(db: Db) {
+    this.col = db.collection<CacheDoc>("analysis_cache");
+  }
+
+  async get(key: string): Promise<AnalyzerResult | null> {
+    return (await this.col.findOne({ _id: key }))?.value ?? null;
+  }
+
+  async set(key: string, value: AnalyzerResult): Promise<void> {
+    await this.col.replaceOne({ _id: key }, { value, createdAt: new Date() }, { upsert: true });
   }
 }

@@ -1,0 +1,676 @@
+{
+  "model": "claude-opus-5-5",
+  "date": "2026-12-30",
+  "playbook": "vendor-saas@v1",
+  "report": {
+    "items": 30,
+    "clauseTypeAccuracy": 1,
+    "flags": {
+      "tp": 22,
+      "fp": 1,
+      "fn": 1,
+      "precision": 0.9565217391304348,
+      "recall": 0.9565217391304348,
+      "f1": 0.9565217391304348
+    },
+    "perRule": {
+      "GOV-01": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 0
+      },
+      "LOL-02": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      "LOL-03": {
+        "tp": 4,
+        "fp": 1,
+        "fn": 1
+      },
+      "LOL-01": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      "REN-01": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 0
+      },
+      "ASN-01": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      "ASN-02": {
+        "tp": 1,
+        "fp": 0,
+        "fn": 0
+      },
+      "IP-01": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      },
+      "NC-01": {
+        "tp": 2,
+        "fp": 0,
+        "fn": 0
+      }
+    },
+    "cleanClausesCorrect": {
+      "correct": 10,
+      "total": 10
+    },
+    "mistakes": [
+      {
+        "id": "g08",
+        "kind": "falseNegative",
+        "detail": "LOL-03"
+      },
+      {
+        "id": "g10",
+        "kind": "falsePositive",
+        "detail": "LOL-03"
+      }
+    ]
+  },
+  "scored": [
+    {
+      "id": "g01",
+      "expected": {
+        "clauseType": "governing_law",
+        "flags": [
+          "GOV-01"
+        ]
+      },
+      "predicted": {
+        "clauseType": "governing_law",
+        "flags": [
+          "GOV-01"
+        ],
+        "explanations": [
+          "GOV-01: The clause selects Texas law, not New York or Delaware law as the playbook requires. It also names no forum, so nothing makes disputes heard exclusively in the courts of the governing-law state."
+        ]
+      },
+      "explanations": [
+        "GOV-01: The clause selects Texas law, not New York or Delaware law as the playbook requires. It also names no forum, so nothing makes disputes heard exclusively in the courts of the governing-law state."
+      ],
+      "rationale": "Texas law, not New York or Delaware."
+    },
+    {
+      "id": "g02",
+      "expected": {
+        "clauseType": "governing_law",
+        "flags": [
+          "GOV-01"
+        ]
+      },
+      "predicted": {
+        "clauseType": "governing_law",
+        "flags": [
+          "GOV-01"
+        ],
+        "explanations": [
+          "GOV-01: The clause makes Georgia law the governing law, but the playbook only accepts New York or Delaware law. It also names no exclusive forum, so there is no requirement that disputes be heard only in the courts of the governing-law state."
+        ]
+      },
+      "explanations": [
+        "GOV-01: The clause makes Georgia law the governing law, but the playbook only accepts New York or Delaware law. It also names no exclusive forum, so there is no requirement that disputes be heard only in the courts of the governing-law state."
+      ],
+      "rationale": "Georgia law."
+    },
+    {
+      "id": "g03",
+      "expected": {
+        "clauseType": "governing_law",
+        "flags": [
+          "GOV-01"
+        ]
+      },
+      "predicted": {
+        "clauseType": "governing_law",
+        "flags": [
+          "GOV-01"
+        ],
+        "explanations": [
+          "GOV-01: The clause selects California law, but the playbook requires New York or Delaware law. It also names no exclusive forum, so there is no requirement that disputes be heard only in the courts of the governing-law state."
+        ]
+      },
+      "explanations": [
+        "GOV-01: The clause selects California law, but the playbook requires New York or Delaware law. It also names no exclusive forum, so there is no requirement that disputes be heard only in the courts of the governing-law state."
+      ],
+      "rationale": "California law."
+    },
+    {
+      "id": "g04",
+      "expected": {
+        "clauseType": "governing_law",
+        "flags": []
+      },
+      "predicted": {
+        "clauseType": "governing_law",
+        "flags": [],
+        "explanations": []
+      },
+      "explanations": [],
+      "rationale": "New York law with exclusive New York courts: compliant."
+    },
+    {
+      "id": "g05",
+      "expected": {
+        "clauseType": "governing_law",
+        "flags": [
+          "GOV-01"
+        ]
+      },
+      "predicted": {
+        "clauseType": "governing_law",
+        "flags": [
+          "GOV-01"
+        ],
+        "explanations": [
+          "GOV-01: The clause correctly chooses New York law but says nothing about where disputes are heard. The playbook requires disputes to be heard exclusively in the courts of the same state as the governing law, so the missing exclusive New York forum provision breaks the rule."
+        ]
+      },
+      "explanations": [
+        "GOV-01: The clause correctly chooses New York law but says nothing about where disputes are heard. The playbook requires disputes to be heard exclusively in the courts of the same state as the governing law, so the missing exclusive New York forum provision breaks the rule."
+      ],
+      "rationale": "New York law but no exclusive forum: the required forum is missing."
+    },
+    {
+      "id": "g06",
+      "expected": {
+        "clauseType": "limitation_of_liability",
+        "flags": [
+          "LOL-02",
+          "LOL-03"
+        ]
+      },
+      "predicted": {
+        "clauseType": "limitation_of_liability",
+        "flags": [
+          "LOL-02",
+          "LOL-03"
+        ],
+        "explanations": [
+          "LOL-02: The cap is set at all amounts payable by the client over the whole agreement, which is effectively total contract value. It is not limited to fees paid or payable in the 12 months before the claim, so the cap could be far higher than the playbook allows.",
+          "LOL-03: The damages exclusion covers only special, incidental and consequential damages. It leaves out indirect and punitive damages and does not exclude lost profits, revenue or data, so the required exclusion is incomplete."
+        ]
+      },
+      "explanations": [
+        "LOL-02: The cap is set at all amounts payable by the client over the whole agreement, which is effectively total contract value. It is not limited to fees paid or payable in the 12 months before the claim, so the cap could be far higher than the playbook allows.",
+        "LOL-03: The damages exclusion covers only special, incidental and consequential damages. It leaves out indirect and punitive damages and does not exclude lost profits, revenue or data, so the required exclusion is incomplete."
+      ],
+      "rationale": "Cap = all amounts paid under the agreement (total contract value); exclusion omits punitive damages and lost profits."
+    },
+    {
+      "id": "g07",
+      "expected": {
+        "clauseType": "limitation_of_liability",
+        "flags": [
+          "LOL-03"
+        ]
+      },
+      "predicted": {
+        "clauseType": "limitation_of_liability",
+        "flags": [
+          "LOL-03"
+        ],
+        "explanations": [
+          "LOL-03: The clause sets a 12-month fees cap but does not exclude liability for indirect, incidental, special, consequential or punitive damages, or for lost profits, revenue or data. The playbook requires this exclusion, so the vendor stays exposed to these damages up to the cap."
+        ]
+      },
+      "explanations": [
+        "LOL-03: The clause sets a 12-month fees cap but does not exclude liability for indirect, incidental, special, consequential or punitive damages, or for lost profits, revenue or data. The playbook requires this exclusion, so the vendor stays exposed to these damages up to the cap."
+      ],
+      "rationale": "12-month fees cap is compliant; no exclusion of indirect/consequential damages."
+    },
+    {
+      "id": "g08",
+      "expected": {
+        "clauseType": "limitation_of_liability",
+        "flags": [
+          "LOL-03"
+        ]
+      },
+      "predicted": {
+        "clauseType": "limitation_of_liability",
+        "flags": [],
+        "explanations": []
+      },
+      "explanations": [],
+      "rationale": "Vendor cap = 12 months' support fees (compliant); no consequential-damages exclusion."
+    },
+    {
+      "id": "g09",
+      "expected": {
+        "clauseType": "limitation_of_liability",
+        "flags": [
+          "LOL-02",
+          "LOL-03"
+        ]
+      },
+      "predicted": {
+        "clauseType": "limitation_of_liability",
+        "flags": [
+          "LOL-02",
+          "LOL-03"
+        ],
+        "explanations": [
+          "LOL-02: The cap is set at all fees paid under the agreement for the relevant service, with no 12-month lookback. Over a multi-year term this could exceed 12 months' fees, which is higher than the playbook allows.",
+          "LOL-03: The clause sets only a monetary cap. It does not exclude liability for indirect, incidental, special, consequential or punitive damages, or for lost profits, revenue or data."
+        ]
+      },
+      "explanations": [
+        "LOL-02: The cap is set at all fees paid under the agreement for the relevant service, with no 12-month lookback. Over a multi-year term this could exceed 12 months' fees, which is higher than the playbook allows.",
+        "LOL-03: The clause sets only a monetary cap. It does not exclude liability for indirect, incidental, special, consequential or punitive damages, or for lost profits, revenue or data."
+      ],
+      "rationale": "Cap = all fees paid under the agreement, not 12 months; no consequential-damages exclusion."
+    },
+    {
+      "id": "g10",
+      "expected": {
+        "clauseType": "limitation_of_liability",
+        "flags": [
+          "LOL-01"
+        ]
+      },
+      "predicted": {
+        "clauseType": "limitation_of_liability",
+        "flags": [
+          "LOL-01",
+          "LOL-03"
+        ],
+        "explanations": [
+          "LOL-01: The clause only excludes certain categories of damages. It sets no cap on the vendor's total aggregate liability, so direct damages are uncapped, which breaks the rule.",
+          "LOL-03: The mutual exclusion covers indirect, consequential and punitive damages, lost profits and lost revenues. It does not exclude liability for lost or corrupted data, which the playbook requires."
+        ]
+      },
+      "explanations": [
+        "LOL-01: The clause only excludes certain categories of damages. It sets no cap on the vendor's total aggregate liability, so direct damages are uncapped, which breaks the rule.",
+        "LOL-03: The mutual exclusion covers indirect, consequential and punitive damages, lost profits and lost revenues. It does not exclude liability for lost or corrupted data, which the playbook requires."
+      ],
+      "rationale": "Full mutual exclusion of indirect damages and lost profits, but no cap on total liability."
+    },
+    {
+      "id": "g11",
+      "expected": {
+        "clauseType": "limitation_of_liability",
+        "flags": [
+          "LOL-01",
+          "LOL-03"
+        ]
+      },
+      "predicted": {
+        "clauseType": "limitation_of_liability",
+        "flags": [
+          "LOL-01",
+          "LOL-03"
+        ],
+        "explanations": [
+          "LOL-01: The clause only excludes certain categories of damages. It sets no cap on either party's total aggregate liability, so the vendor's direct-damages exposure is uncapped. The excluded categories are also subject to an unspecified carve-out for Sections 13(c) and (d).",
+          "LOL-03: The exclusion is mutual, but it covers only special, incidental and consequential damages. It omits indirect and punitive damages and lost profits, revenue and data, which the playbook requires to be excluded."
+        ]
+      },
+      "explanations": [
+        "LOL-01: The clause only excludes certain categories of damages. It sets no cap on either party's total aggregate liability, so the vendor's direct-damages exposure is uncapped. The excluded categories are also subject to an unspecified carve-out for Sections 13(c) and (d).",
+        "LOL-03: The exclusion is mutual, but it covers only special, incidental and consequential damages. It omits indirect and punitive damages and lost profits, revenue and data, which the playbook requires to be excluded."
+      ],
+      "rationale": "No cap; exclusion omits punitive damages and lost profits."
+    },
+    {
+      "id": "g12",
+      "expected": {
+        "clauseType": "termination_for_convenience",
+        "flags": []
+      },
+      "predicted": {
+        "clauseType": "termination_for_convenience",
+        "flags": [],
+        "explanations": []
+      },
+      "explanations": [],
+      "rationale": "Mutual convenience right on 60 days' notice, no refund: compliant."
+    },
+    {
+      "id": "g13",
+      "expected": {
+        "clauseType": "termination_for_convenience",
+        "flags": []
+      },
+      "predicted": {
+        "clauseType": "termination_for_convenience",
+        "flags": [],
+        "explanations": []
+      },
+      "explanations": [],
+      "rationale": "90 days' notice, no refund: compliant."
+    },
+    {
+      "id": "g14",
+      "expected": {
+        "clauseType": "termination_for_convenience",
+        "flags": []
+      },
+      "predicted": {
+        "clauseType": "termination_for_convenience",
+        "flags": [],
+        "explanations": []
+      },
+      "explanations": [],
+      "rationale": "30 days' notice, no refund: compliant."
+    },
+    {
+      "id": "g15",
+      "expected": {
+        "clauseType": "auto_renewal",
+        "flags": [
+          "REN-01"
+        ]
+      },
+      "predicted": {
+        "clauseType": "auto_renewal",
+        "flags": [
+          "REN-01"
+        ],
+        "explanations": [
+          "REN-01: The clause does not renew automatically. It only gives the other party an option to renew, for a single 10-year term, if it meets conditions such as substantial compliance and refurbishing the premises. The playbook requires automatic successive 12-month renewals unless either party gives at least 30 days' notice."
+        ]
+      },
+      "explanations": [
+        "REN-01: The clause does not renew automatically. It only gives the other party an option to renew, for a single 10-year term, if it meets conditions such as substantial compliance and refurbishing the premises. The playbook requires automatic successive 12-month renewals unless either party gives at least 30 days' notice."
+      ],
+      "rationale": "Renewal requires the franchisee to act (and meet conditions): not automatic."
+    },
+    {
+      "id": "g16",
+      "expected": {
+        "clauseType": "auto_renewal",
+        "flags": []
+      },
+      "predicted": {
+        "clauseType": "auto_renewal",
+        "flags": [],
+        "explanations": []
+      },
+      "explanations": [],
+      "rationale": "Automatic successive one-year renewals unless notice: compliant (notice period redacted)."
+    },
+    {
+      "id": "g17",
+      "expected": {
+        "clauseType": "auto_renewal",
+        "flags": [
+          "REN-01"
+        ]
+      },
+      "predicted": {
+        "clauseType": "auto_renewal",
+        "flags": [
+          "REN-01"
+        ],
+        "explanations": [
+          "REN-01: The Agreement runs for a fixed one-year term and does not renew automatically. Any extension requires both parties to sign a written addendum, so the customer must take affirmative action to continue, which breaks the requirement for automatic successive 12-month renewals."
+        ]
+      },
+      "explanations": [
+        "REN-01: The Agreement runs for a fixed one-year term and does not renew automatically. Any extension requires both parties to sign a written addendum, so the customer must take affirmative action to continue, which breaks the requirement for automatic successive 12-month renewals."
+      ],
+      "rationale": "Extension only by a written addendum: no auto-renewal."
+    },
+    {
+      "id": "g18",
+      "expected": {
+        "clauseType": "auto_renewal",
+        "flags": [
+          "REN-01"
+        ]
+      },
+      "predicted": {
+        "clauseType": "auto_renewal",
+        "flags": [
+          "REN-01"
+        ],
+        "explanations": [
+          "REN-01: The clause does not renew the agreement automatically. Renewal happens only if a party gives notice that it wishes to renew, so the customer must act to continue the subscription. This breaks the requirement for automatic 12-month renewals unless either party gives 30 days' notice of non-renewal."
+        ]
+      },
+      "explanations": [
+        "REN-01: The clause does not renew the agreement automatically. Renewal happens only if a party gives notice that it wishes to renew, so the customer must act to continue the subscription. This breaks the requirement for automatic 12-month renewals unless either party gives 30 days' notice of non-renewal."
+      ],
+      "rationale": "Renewal requires notice from the party wishing to renew."
+    },
+    {
+      "id": "g19",
+      "expected": {
+        "clauseType": "assignment_change_of_control",
+        "flags": [
+          "ASN-01"
+        ]
+      },
+      "predicted": {
+        "clauseType": "assignment_change_of_control",
+        "flags": [
+          "ASN-01"
+        ],
+        "explanations": [
+          "ASN-01: The clause prohibits any assignment by any party without the other parties' prior written consent, with no exception for assignment to an affiliate or a successor in a merger, acquisition or sale of substantially all assets. The vendor would therefore need customer consent for these transfers, which the playbook does not allow."
+        ]
+      },
+      "explanations": [
+        "ASN-01: The clause prohibits any assignment by any party without the other parties' prior written consent, with no exception for assignment to an affiliate or a successor in a merger, acquisition or sale of substantially all assets. The vendor would therefore need customer consent for these transfers, which the playbook does not allow."
+      ],
+      "rationale": "Consent needed for any assignment, with no affiliate/M&A carve-out."
+    },
+    {
+      "id": "g20",
+      "expected": {
+        "clauseType": "assignment_change_of_control",
+        "flags": [
+          "ASN-01"
+        ]
+      },
+      "predicted": {
+        "clauseType": "assignment_change_of_control",
+        "flags": [
+          "ASN-01"
+        ],
+        "explanations": [
+          "ASN-01: The clause bars the Sub-Advisor (the vendor) from assigning the agreement without Oaktree US's prior written consent, with no exception for affiliates or successors in a merger, acquisition or asset sale. Under the Advisers Act, 'assignment' also covers a change of control, so a sale of the vendor would need customer consent. This breaks the rule that such transfers must not require consent."
+        ]
+      },
+      "explanations": [
+        "ASN-01: The clause bars the Sub-Advisor (the vendor) from assigning the agreement without Oaktree US's prior written consent, with no exception for affiliates or successors in a merger, acquisition or asset sale. Under the Advisers Act, 'assignment' also covers a change of control, so a sale of the vendor would need customer consent. This breaks the rule that such transfers must not require consent."
+      ],
+      "rationale": "The service provider (vendor) needs the customer's consent to assign."
+    },
+    {
+      "id": "g21",
+      "expected": {
+        "clauseType": "assignment_change_of_control",
+        "flags": []
+      },
+      "predicted": {
+        "clauseType": "assignment_change_of_control",
+        "flags": [],
+        "explanations": []
+      },
+      "explanations": [],
+      "rationale": "Restricts only the licensee (customer); the vendor is free to assign."
+    },
+    {
+      "id": "g22",
+      "expected": {
+        "clauseType": "assignment_change_of_control",
+        "flags": [
+          "ASN-02"
+        ]
+      },
+      "predicted": {
+        "clauseType": "assignment_change_of_control",
+        "flags": [
+          "ASN-02"
+        ],
+        "explanations": [
+          "ASN-02: The clause lets either party, including the customer, terminate on 30 days' notice if the other party undergoes a material ownership change that puts its interests in conflict with the other party's. This gives the customer a termination right triggered by the vendor's change of control, which the playbook prohibits. The 'conflict of interests' condition is vague and does little to limit that right."
+        ]
+      },
+      "explanations": [
+        "ASN-02: The clause lets either party, including the customer, terminate on 30 days' notice if the other party undergoes a material ownership change that puts its interests in conflict with the other party's. This gives the customer a termination right triggered by the vendor's change of control, which the playbook prohibits. The 'conflict of interests' condition is vague and does little to limit that right."
+      ],
+      "rationale": "Termination right triggered by the other party's ownership change."
+    },
+    {
+      "id": "g23",
+      "expected": {
+        "clauseType": "ip_ownership",
+        "flags": [
+          "IP-01"
+        ]
+      },
+      "predicted": {
+        "clauseType": "ip_ownership",
+        "flags": [
+          "IP-01"
+        ],
+        "explanations": [
+          "IP-01: The clause makes a present assignment to the customer of all 'Inventions' and all related IP rights. It does not carve out the vendor's service, software, pre-existing materials, or improvements and derivative works of them. This risks transferring core vendor IP to the customer."
+        ]
+      },
+      "explanations": [
+        "IP-01: The clause makes a present assignment to the customer of all 'Inventions' and all related IP rights. It does not carve out the vendor's service, software, pre-existing materials, or improvements and derivative works of them. This risks transferring core vendor IP to the customer."
+      ],
+      "rationale": "The service provider assigns all inventions and IP to the customer."
+    },
+    {
+      "id": "g24",
+      "expected": {
+        "clauseType": "ip_ownership",
+        "flags": []
+      },
+      "predicted": {
+        "clauseType": "ip_ownership",
+        "flags": [],
+        "explanations": []
+      },
+      "explanations": [],
+      "rationale": "The vendor (manufacturer) owns its improvements: compliant."
+    },
+    {
+      "id": "g25",
+      "expected": {
+        "clauseType": "ip_ownership",
+        "flags": [
+          "IP-01"
+        ]
+      },
+      "predicted": {
+        "clauseType": "ip_ownership",
+        "flags": [
+          "IP-01"
+        ],
+        "explanations": [
+          "IP-01: The clause makes all IP that Company (the vendor) creates in connection with the services a work-made-for-hire owned solely by Reed's. The carve-outs cover only the Neutral Alcohol Beverage Base and general know-how or processes not specifically related to the Products. Improvements, derivative works and product-specific production processes built on the vendor's pre-existing materials would therefore pass to the customer, which breaches the vendor's retention of its IP."
+        ]
+      },
+      "explanations": [
+        "IP-01: The clause makes all IP that Company (the vendor) creates in connection with the services a work-made-for-hire owned solely by Reed's. The carve-outs cover only the Neutral Alcohol Beverage Base and general know-how or processes not specifically related to the Products. Improvements, derivative works and product-specific production processes built on the vendor's pre-existing materials would therefore pass to the customer, which breaches the vendor's retention of its IP."
+      ],
+      "rationale": "Vendor's work product is work made for hire owned by the customer."
+    },
+    {
+      "id": "g26",
+      "expected": {
+        "clauseType": "non_compete",
+        "flags": [
+          "NC-01"
+        ]
+      },
+      "predicted": {
+        "clauseType": "non_compete",
+        "flags": [
+          "NC-01"
+        ],
+        "explanations": [
+          "NC-01: The clause restricts Maimon during the term and for two years after the Agreement ends. If Maimon is the vendor, this is a restrictive covenant that the playbook does not allow. The list of restricted activities is cut off, so the full text should be obtained to confirm whether it bars serving other customers or competitors."
+        ]
+      },
+      "explanations": [
+        "NC-01: The clause restricts Maimon during the term and for two years after the Agreement ends. If Maimon is the vendor, this is a restrictive covenant that the playbook does not allow. The list of restricted activities is cut off, so the full text should be obtained to confirm whether it bars serving other customers or competitors."
+      ],
+      "rationale": "The service provider may not compete with the company."
+    },
+    {
+      "id": "g27",
+      "expected": {
+        "clauseType": "non_compete",
+        "flags": [
+          "NC-01"
+        ]
+      },
+      "predicted": {
+        "clauseType": "non_compete",
+        "flags": [
+          "NC-01"
+        ],
+        "explanations": [
+          "NC-01: The clause gives the customer (ISA) an exclusive license to market, sell and distribute the vendor's offerings in the United States. This exclusivity prevents the vendor from licensing or distributing its offerings to others in that territory, and the playbook prohibits granting the customer any exclusivity."
+        ]
+      },
+      "explanations": [
+        "NC-01: The clause gives the customer (ISA) an exclusive license to market, sell and distribute the vendor's offerings in the United States. This exclusivity prevents the vendor from licensing or distributing its offerings to others in that territory, and the playbook prohibits granting the customer any exclusivity."
+      ],
+      "rationale": "The vendor grants the customer an exclusive licence (exclusivity)."
+    },
+    {
+      "id": "g28",
+      "expected": {
+        "clauseType": "other",
+        "flags": []
+      },
+      "predicted": {
+        "clauseType": "other",
+        "flags": [],
+        "explanations": []
+      },
+      "explanations": [],
+      "rationale": "Insurance: not covered by the playbook."
+    },
+    {
+      "id": "g29",
+      "expected": {
+        "clauseType": "other",
+        "flags": []
+      },
+      "predicted": {
+        "clauseType": "other",
+        "flags": [],
+        "explanations": []
+      },
+      "explanations": [],
+      "rationale": "Audit rights: not covered by the playbook."
+    },
+    {
+      "id": "g30",
+      "expected": {
+        "clauseType": "other",
+        "flags": []
+      },
+      "predicted": {
+        "clauseType": "other",
+        "flags": [],
+        "explanations": []
+      },
+      "explanations": [],
+      "rationale": "Audit and inspection rights: not covered by the playbook."
+    }
+  ],
+  "usage": {
+    "input": 4058,
+    "output": 11127,
+    "cacheRead": 61250
+  }
+}

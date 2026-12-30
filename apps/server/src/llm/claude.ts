@@ -23,8 +23,13 @@ export class ClaudeAnalyzer implements ClauseAnalyzer {
   constructor(
     private readonly model: string,
     // No key passed: the SDK reads ANTHROPIC_API_KEY or an `ant auth login` profile.
-    // The SDK already retries rate limits, 5xx errors and timeouts twice with backoff.
-    private readonly client = new Anthropic(),
+    //
+    // Reliability, set explicitly rather than re-implemented: each attempt times out
+    // after 90 s, and failed attempts are retried twice with exponential backoff and
+    // jitter. The SDK retries only what is safe to retry (connection errors, timeouts,
+    // 408/409/429 and 5xx), honours the API's retry-after header, and never retries a 400.
+    // A second retry loop on top would multiply attempts (3 × 3 = 9).
+    private readonly client = new Anthropic({ timeout: 90_000, maxRetries: 2 }),
   ) {}
 
   analyze(clauseText: string, playbook: Playbook): Promise<AnalyzerResult> {

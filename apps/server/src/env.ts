@@ -20,6 +20,11 @@ const EnvSchema = z.object({
     .regex(/^mongodb(\+srv)?:\/\//, "MONGODB_URI must start with mongodb:// or mongodb+srv://"),
   MONGODB_DB: z.string().default("contract_review"),
   CLAUDE_MODEL: z.string().default("claude-opus-5-5"),
+  /** Comma-separated browser origins allowed to call the API (production add-in host). */
+  CORS_ORIGINS: z
+    .string()
+    .default("")
+    .transform((s) => s.split(",").map((o) => o.trim().replace(/\/$/, "")).filter(Boolean)),
   // The Anthropic SDK reads ANTHROPIC_API_KEY (or an `ant auth login` profile) by itself,
   // so it is deliberately not listed here: we never handle the key in our own code.
 });

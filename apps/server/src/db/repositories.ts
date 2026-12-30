@@ -27,6 +27,8 @@ export interface NewReview {
   model: string;
   usage: { inputTokens: number; outputTokens: number; cacheReadTokens: number };
   latencyMs: number;
+  /** Served from the analysis cache (no model call, no cost). */
+  cached: boolean;
   createdAt: Date;
 }
 

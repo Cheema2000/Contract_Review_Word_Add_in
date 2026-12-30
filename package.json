@@ -12,9 +12,14 @@
     "addin:stop": "npm run stop -w @contract-review/addin",
     "server:dev": "npm run dev -w @contract-review/server",
     "test": "npm run test --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "eval": "npm run eval -w @contract-review/server",
+    "server:start": "npm run start -w @contract-review/server"
   },
   "devDependencies": {
     "typescript": "~6.0.3"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

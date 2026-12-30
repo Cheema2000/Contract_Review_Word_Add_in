@@ -1,0 +1,385 @@
+{
+  "labelling": {
+    "playbook": "vendor-saas v1",
+    "labelledBy": "Drafted by Claude; to be reviewed and confirmed by the project author.",
+    "convention": "Each clause is judged on its own text, from the vendor's side (the party providing the service or product). A rule fires when the clause breaks it, including when the clause addresses the rule's topic but omits a protection the rule requires (as the review prompt instructs). IND-01, IND-02, IP-02, REN-02 and TFC-01 positives are not covered: CUAD has no indemnification category and no clean examples of the others.",
+    "source": "CUAD v1 (The Atticus Project), CC BY 4.0",
+    "changelog": [
+      "2026-12-30: after the first eval run, corrected two labels that contradicted the clause text or the rule wording. g08: LOL-03 -> no flags (the old rationale described a different clause; this text only cross-references the License Agreement). g10: added LOL-03 (the rule requires excluding lost data; this clause does not). First-run results: evals/results/2026-12-30T01-22-02-812Z.json."
+    ]
+  },
+  "items": [
+    {
+      "id": "g01",
+      "contract": "SANDRIDGEENERGYINC_08_06_2009-EX-10.6-OPERATIONS AND MAINTENANCE AGREEMENT",
+      "cuadCategory": "Governing Law",
+      "text": "This Agreement shall be governed by, construed, and enforced in accordance with the laws of the State of Texas, without regard to choice of law principles that would require the application of the laws of any other jurisdiction.",
+      "expected": {
+        "clauseType": "governing_law",
+        "flags": [
+          "GOV-01"
+        ]
+      },
+      "rationale": "Texas law, not New York or Delaware."
+    },
+    {
+      "id": "g02",
+      "contract": "VERSOTECHNOLOGIESINC_12_28_2007-EX-99.3-INTELLECTUAL PROPERTY AGREEMENT",
+      "cuadCategory": "Governing Law",
+      "text": "This Intellectual Property Agreement shall be construed and interpreted according to the laws of the State of Georgia, applicable contracts to be wholly performed within the State of Georgia.",
+      "expected": {
+        "clauseType": "governing_law",
+        "flags": [
+          "GOV-01"
+        ]
+      },
+      "rationale": "Georgia law."
+    },
+    {
+      "id": "g03",
+      "contract": "GIGGLESN_HUGS,INC_06_23_2016-EX-10.2-STRATEGIC ALLIANCE AGREEMENT",
+      "cuadCategory": "Governing Law",
+      "text": "This Agreement will be governed by and construed in accordance with the laws of the State of California excluding that body of law pertaining to conflict of laws, except with respect to issues governed by the copyright laws of the United States.",
+      "expected": {
+        "clauseType": "governing_law",
+        "flags": [
+          "GOV-01"
+        ]
+      },
+      "rationale": "California law."
+    },
+    {
+      "id": "g04",
+      "contract": "LOOKSMARTLTD_07_20_2012-EX-99.(D)(I)-SPONSORSHIP AGREEMENT",
+      "cuadCategory": "Governing Law",
+      "text": "This Agreement shall be governed by and construed in accordance with, the laws of the State of New York applicable to contracts executed in and to be performed in that State. All actions arising out of or relating to this Agreement shall be heard and determined exclusively in any New York state or federal court sitting in the Borough of Manhattan of The City of New York.",
+      "expected": {
+        "clauseType": "governing_law",
+        "flags": []
+      },
+      "rationale": "New York law with exclusive New York courts: compliant."
+    },
+    {
+      "id": "g05",
+      "contract": "CHANGEPOINTCORP_03_08_2000-EX-10.6-LICENSE AND HOSTING AGREEMENT",
+      "cuadCategory": "Governing Law",
+      "text": "This Agreement shall be governed by and construed in accordance with the laws of the State of New York without reference to its conflict or choice of law rules or principles.",
+      "expected": {
+        "clauseType": "governing_law",
+        "flags": [
+          "GOV-01"
+        ]
+      },
+      "rationale": "New York law but no exclusive forum: the required forum is missing."
+    },
+    {
+      "id": "g06",
+      "contract": "VITAMINSHOPPECOMINC_09_13_1999-EX-10.26-SPONSORSHIP AGREEMENT",
+      "cuadCategory": "Cap On Liability",
+      "text": "EXCEPT UNDER SECTIONS 13(a) AND 13(b), IN NO EVENT WILL EITHER PARTY BE LIABLE TO THE OTHER FOR ANY SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES, WHETHER BASED ON BREACH OF CONTRACT, TORT (INCLUDING NEGLIGENCE) OR OTHERWISE, WHETHER OR NOT THAT PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. EXCEPT UNDER SECTIONS 13(a) AND 13(b), THE LIABILITY OF EITHER PARTY FOR DAMAGES OR ALLEGED DAMAGES HEREUNDER, WHETHER IN CONTRACT, TORT OR ANY OTHER LEGAL THEORY, IS LIMITED TO, AND WILL NOT EXCEED, THE AMOUNTS TO BE PAID BY CLIENT TO EXCITE HEREUNDER.",
+      "expected": {
+        "clauseType": "limitation_of_liability",
+        "flags": [
+          "LOL-02",
+          "LOL-03"
+        ]
+      },
+      "rationale": "Cap = all amounts paid under the agreement (total contract value); exclusion omits punitive damages and lost profits."
+    },
+    {
+      "id": "g07",
+      "contract": "GopageCorp_20140221_10-K_EX-10.1_8432966_EX-10.1_Content License Agreement",
+      "cuadCategory": "Cap On Liability",
+      "text": "EACH PARTY'S LIABILITY ARISING OUT OF OR RELATED TO THIS AGREEMENT WILL NOT EXCEED AN AMOUNT EQUAL TO THE AGGREGATE AMOUNTS PAID OR PAYABLE TO LICENSOR IN THE TWELVE (12) MONTHS PRECEDING THE COMMENCEMENT OF THE CLAIM.",
+      "expected": {
+        "clauseType": "limitation_of_liability",
+        "flags": [
+          "LOL-03"
+        ]
+      },
+      "rationale": "12-month fees cap is compliant; no exclusion of indirect/consequential damages."
+    },
+    {
+      "id": "g08",
+      "contract": "XACCT Technologies, Inc.SUPPORT AND MAINTENANCE AGREEMENT",
+      "cuadCategory": "Cap On Liability",
+      "text": "XACCT'S SOLE LIABILITY AND LICENSEE'S EXCLUSIVE REMEDY FOR DAMAGES WITH RESPECT TO PRODUCT MAINTENANCE SHALL BE AS SET FORTH IN THE LICENSE AGREEMENT.",
+      "expected": {
+        "clauseType": "limitation_of_liability",
+        "flags": []
+      },
+      "rationale": "Pure cross-reference: liability is 'as set forth in the License Agreement'. No cap or exclusion appears in this text, so nothing can be judged from the excerpt."
+    },
+    {
+      "id": "g09",
+      "contract": "ReynoldsConsumerProductsInc_20200121_S-1A_EX-10.22_11948918_EX-10.22_Service Agreement",
+      "cuadCategory": "Cap On Liability",
+      "text": "IN NO EVENT SHALL A PARTY'S LIABILITY IN RELATION TO SERVICES PROVIDED UNDER THIS AGREEMENT EXCEED THE FEES PAID TO IT UNDER THIS AGREEMENT FOR THE SPECIFIC SERVICE THAT RESULTED IN THE LOSS.",
+      "expected": {
+        "clauseType": "limitation_of_liability",
+        "flags": [
+          "LOL-02",
+          "LOL-03"
+        ]
+      },
+      "rationale": "Cap = all fees paid under the agreement, not 12 months; no consequential-damages exclusion."
+    },
+    {
+      "id": "g10",
+      "contract": "ExactSciencesCorp_20180822_8-K_EX-10.1_11331629_EX-10.1_Promotion Agreement",
+      "cuadCategory": "Uncapped Liability",
+      "text": "NOTWITHSTANDING ANYTHING TO THE CONTRARY IN THIS AGREEMENT, EXCEPT FOR (A) INDEMNIFICATION OBLIGATIONS OF A PARTY UNDER SECTION 6.1, (B) A BREACH OF SECTION 7 BY A PARTY OR (C) THE WILLFUL MISCONDUCT OR GROSS NEGLIGENCE OF A PARTY, NEITHER PARTY NOR ANY OF ITS AFFILIATES SHALL BE LIABLE TO THE OTHER PARTY OR ANY OF ITS AFFILIATES FOR ANY SPECIAL, PUNITIVE, INDIRECT, INCIDENTAL OR CONSEQUENTIAL DAMAGES, INCLUDING LOST PROFITS, LOST REVENUES OR PENALTIES ARISING FROM OR RELATING TO ANY BREACH OF THIS AGREEMENT, REGARDLESS OF ANY NOTICE OF THE POSSIBILITY OF SUCH DAMAGES.",
+      "expected": {
+        "clauseType": "limitation_of_liability",
+        "flags": [
+          "LOL-01",
+          "LOL-03"
+        ]
+      },
+      "rationale": "No cap on total liability (LOL-01). The exclusion covers lost profits and revenues but not lost data, which LOL-03 requires."
+    },
+    {
+      "id": "g11",
+      "contract": "N2KINC_10_16_1997-EX-10.16-SPONSORSHIP AGREEMENT",
+      "cuadCategory": "Uncapped Liability",
+      "text": "EXCEPT UNDER SECTION 13(c) and (d), IN NO EVENT WILL EITHER PARTY BE LIABLE TO THE OTHER FOR ANY SPECIAL, INCIDENTAL OR CONSEQUENTIAL DAMAGES, WHETHER BASED ON BREACH OF CONTRACT, TORT (INCLUDING NEGLIGENCE) OR OTHERWISE, WHETHER OR NOT THAT PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.",
+      "expected": {
+        "clauseType": "limitation_of_liability",
+        "flags": [
+          "LOL-01",
+          "LOL-03"
+        ]
+      },
+      "rationale": "No cap; exclusion omits punitive damages and lost profits."
+    },
+    {
+      "id": "g12",
+      "contract": "COOLTECHNOLOGIES,INC_10_25_2017-EX-10.71-Strategic Alliance Agreement",
+      "cuadCategory": "Termination For Convenience",
+      "text": "Notwithstanding the foregoing, this Agreement shall be earlier terminated (x) by mutual agreement of the parties, or (y) at any time upon sixty (60) days advance written notice to the other party.",
+      "expected": {
+        "clauseType": "termination_for_convenience",
+        "flags": []
+      },
+      "rationale": "Mutual convenience right on 60 days' notice, no refund: compliant."
+    },
+    {
+      "id": "g13",
+      "contract": "StaarSurgicalCompany_20180801_10-Q_EX-10.37_11289449_EX-10.37_Distributor Agreement",
+      "cuadCategory": "Termination For Convenience",
+      "text": "Notwithstanding the provisions of Section 3 above, either party shall have the right to terminate this Agreement, without cause, upon no less than ninety (90) days' prior written notice to the other party.",
+      "expected": {
+        "clauseType": "termination_for_convenience",
+        "flags": []
+      },
+      "rationale": "90 days' notice, no refund: compliant."
+    },
+    {
+      "id": "g14",
+      "contract": "OAKTREECAPITALGROUP,LLC_03_02_2020-EX-10.8-Services Agreement",
+      "cuadCategory": "Termination For Convenience",
+      "text": "This Agreement may be terminated, either in respect of a Fund or in its entirety, by either Oaktree US or the Sub-Advisor for any reason upon 30 days' written notice to the other.",
+      "expected": {
+        "clauseType": "termination_for_convenience",
+        "flags": []
+      },
+      "rationale": "30 days' notice, no refund: compliant."
+    },
+    {
+      "id": "g15",
+      "contract": "JOINTCORP_09_19_2014-EX-10.15-FRANCHISE AGREEMENT",
+      "cuadCategory": "Renewal Term",
+      "text": "Subject to the provisions of subparagraph 2.6(b) below, and if you have substantially complied with all provisions of this Agreement and all other agreements between us, on expiration of the Initial Term, if you refurbish and decorate the Premises, replace fixtures, furnishings, wall decor, furniture, equipment, and signs and otherwise modify the Franchise in compliance with specifications and standards then applicable under new or renewal franchises for The Joint Corp. Location franchises, you will have the right to renew the Franchise for one (1) additional term of ten (10) years (the \"Renewal Term\").",
+      "expected": {
+        "clauseType": "auto_renewal",
+        "flags": [
+          "REN-01"
+        ]
+      },
+      "rationale": "Renewal requires the franchisee to act (and meet conditions): not automatic."
+    },
+    {
+      "id": "g16",
+      "contract": "VAPOTHERM, INC. - Manufacturing and Supply Agreement",
+      "cuadCategory": "Expiration Date",
+      "text": "The term of this Agreement is three years from and including the date of this Agreement (the \"Initial Term\"), with automatic renewal for additional successive one-year terms (each a \"Renewal Term\" and together wit the Initial Term, the \"Term\") unless no later than [* * *] days prior to the end of the Initial Term, or any Renewal Term either party notifies the other that it wishes to terminate this Agreement effective the end of the Initial Term or that Renewal Term, as applicable.",
+      "expected": {
+        "clauseType": "auto_renewal",
+        "flags": []
+      },
+      "rationale": "Automatic successive one-year renewals unless notice: compliant (notice period redacted)."
+    },
+    {
+      "id": "g17",
+      "contract": "BizzingoInc_20120322_8-K_EX-10.17_7504499_EX-10.17_Endorsement Agreement",
+      "cuadCategory": "Expiration Date",
+      "text": "Unless sooner terminated under the provisions hereof, this Agreement shall commence on the Effective Date and continue for a period of one (1) year (\"Term\"). provided however, that the Parties may extend the Term for an additional year period by entering into an written addendum of the Agreement extending such term.",
+      "expected": {
+        "clauseType": "auto_renewal",
+        "flags": [
+          "REN-01"
+        ]
+      },
+      "rationale": "Extension only by a written addendum: no auto-renewal."
+    },
+    {
+      "id": "g18",
+      "contract": "2ThemartComInc_19990826_10-12G_EX-10.10_6700288_EX-10.10_Co-Branding Agreement_ Agency Agreement",
+      "cuadCategory": "Renewal Term",
+      "text": "A party wishing to renew this Agreement shall give the other party notice thereof no less than thirty (30) days before the expiration of the term then in effect.",
+      "expected": {
+        "clauseType": "auto_renewal",
+        "flags": [
+          "REN-01"
+        ]
+      },
+      "rationale": "Renewal requires notice from the party wishing to renew."
+    },
+    {
+      "id": "g19",
+      "contract": "OLDAPIWIND-DOWNLTD_01_08_2016-EX-1.3-AGENCY AGREEMENT1",
+      "cuadCategory": "Anti-Assignment",
+      "text": "No party may transfer or assign its rights or obligations under this Agreement without the prior written consent of the other parties and any transfer or assignment or purported transfer or assignment in contravention of this Section 18 shall be void and without force or effect.",
+      "expected": {
+        "clauseType": "assignment_change_of_control",
+        "flags": [
+          "ASN-01"
+        ]
+      },
+      "rationale": "Consent needed for any assignment, with no affiliate/M&A carve-out."
+    },
+    {
+      "id": "g20",
+      "contract": "OAKTREECAPITALGROUP,LLC_03_02_2020-EX-10.8-Services Agreement",
+      "cuadCategory": "Anti-Assignment",
+      "text": "The Sub-Advisor may not assign (within the meaning of the Advisers Act) its rights and obligations under this Agreement without the prior written consent of Oaktree US.",
+      "expected": {
+        "clauseType": "assignment_change_of_control",
+        "flags": [
+          "ASN-01"
+        ]
+      },
+      "rationale": "The service provider (vendor) needs the customer's consent to assign."
+    },
+    {
+      "id": "g21",
+      "contract": "SFGFINANCIALCORP_05_12_2009-EX-10.1-SOFTWARE LICENSE AND MAINTENANCE AGREEMENT",
+      "cuadCategory": "Anti-Assignment",
+      "text": "Licensee may not assign this Agreement or assign, sublicense and/or transfer in any manner its license rights hereunder in whole or in part without Licensor's prior written consent.",
+      "expected": {
+        "clauseType": "assignment_change_of_control",
+        "flags": []
+      },
+      "rationale": "Restricts only the licensee (customer); the vendor is free to assign."
+    },
+    {
+      "id": "g22",
+      "contract": "HealthcentralCom_19991108_S-1A_EX-10.27_6623292_EX-10.27_Co-Branding Agreement",
+      "cuadCategory": "Change Of Control",
+      "text": "Either party may terminate this Agreement upon 30 days written notice if either Party's corporate structure has undergone a material ownership change such that its corporate interests are then in conflict with the corporate interests of the other Party;",
+      "expected": {
+        "clauseType": "assignment_change_of_control",
+        "flags": [
+          "ASN-02"
+        ]
+      },
+      "rationale": "Termination right triggered by the other party's ownership change."
+    },
+    {
+      "id": "g23",
+      "contract": "PANDIONTHERAPEUTICSHOLDCOLLC_05_22_2020-EX-10.17-CONSULTING AGREEMENT",
+      "cuadCategory": "Ip Ownership Assignment",
+      "text": "The Consultant hereby assigns to the Company all Inventions and any and all related patents, copyrights, trademarks, trade names, and other industrial and intellectual property rights and applications therefor, in the United States and elsewhere and appoints any officer of the Company as Consultant's duly authorized attorney to execute, file, prosecute and protect the same before any government agency, court or authority.",
+      "expected": {
+        "clauseType": "ip_ownership",
+        "flags": [
+          "IP-01"
+        ]
+      },
+      "rationale": "The service provider assigns all inventions and IP to the customer."
+    },
+    {
+      "id": "g24",
+      "contract": "UpjohnInc_20200121_10-12G_EX-2.6_11948692_EX-2.6_Manufacturing Agreement_ Supply Agreement",
+      "cuadCategory": "Ip Ownership Assignment",
+      "text": "Customer acknowledges and agrees that, as between the Parties, all Improvements and Developments made by or on behalf of Manufacturer in the conduct of activities under this Agreement or a Facility Addendum other than Customer-Owned Improvements and Developments (such Improvements and Developments, collectively, \"Manufacturer-Owned Improvements and Developments\") shall be the exclusive property of Manufacturer, and Manufacturer shall own all rights, title and interest in and to such Manufacturer- Owned Improvements and Developments.",
+      "expected": {
+        "clauseType": "ip_ownership",
+        "flags": []
+      },
+      "rationale": "The vendor (manufacturer) owns its improvements: compliant."
+    },
+    {
+      "id": "g25",
+      "contract": "ReedsInc_20191113_10-Q_EX-10.4_11888303_EX-10.4_Development Agreement",
+      "cuadCategory": "Ip Ownership Assignment",
+      "text": "Company acknowledges and agrees that all Intellectual Property created by Company, its affiliates, representatives, or agents in connection with or resulting from any work or services related to the Products, including the Deliverables (\"Work Product\"), but excluding the Neutral Alcohol Beverage Base and excluding the Company's general know-how and independently developed production processes not specifically related to the Products, have been specially ordered and commissioned by Reed's, are works-made-for-hire from the moment of creation and that all such Work Product is and will be the sole and exclusive property of Reed's.",
+      "expected": {
+        "clauseType": "ip_ownership",
+        "flags": [
+          "IP-01"
+        ]
+      },
+      "rationale": "Vendor's work product is work made for hire owned by the customer."
+    },
+    {
+      "id": "g26",
+      "contract": "SCOUTCAMINC_05_12_2020-EX-10.22-SERVICES AGREEMENT",
+      "cuadCategory": "No-Solicit Of Customers",
+      "text": "During the term of this Agreement and for a period of two (2) years after expiration or termination for any reason of this Agreement, Maimon agrees not to:",
+      "expected": {
+        "clauseType": "non_compete",
+        "flags": [
+          "NC-01"
+        ]
+      },
+      "rationale": "The service provider may not compete with the company."
+    },
+    {
+      "id": "g27",
+      "contract": "DUOSTECHNOLOGIESGROUP,INC_04_21_2009-EX-10.1-STRATEGIC ALLIANCE AGREEMENT",
+      "cuadCategory": "Exclusivity",
+      "text": "Rubicon hereby grants to ISA during the Term (as defined below) and subject to the exclusions described in 2.4 below an exclusive, non-transferable license in the United States to market, sell, use, display, perform, sublicense and distribute the Rubicon Offerings, the Documentation and, subject to Section 2.2, any upgrades thereto, subject to the conditions set forth in this Agreement",
+      "expected": {
+        "clauseType": "non_compete",
+        "flags": [
+          "NC-01"
+        ]
+      },
+      "rationale": "The vendor grants the customer an exclusive licence (exclusivity)."
+    },
+    {
+      "id": "g28",
+      "contract": "TodosMedicalLtd_20190328_20-F_EX-4.10_11587157_EX-4.10_Marketing Agreement_ Reseller Agreement",
+      "cuadCategory": "Insurance",
+      "text": "Each party shall carry appropriate and commercially reasonable amounts of insurance adequate for the activities detailed in this Agreement, as well as sufficient levels of all legally mandated insurance, if any.",
+      "expected": {
+        "clauseType": "other",
+        "flags": []
+      },
+      "rationale": "Insurance: not covered by the playbook."
+    },
+    {
+      "id": "g29",
+      "contract": "CnsPharmaceuticalsInc_20200326_8-K_EX-10.1_12079626_EX-10.1_Development Agreement",
+      "cuadCategory": "Audit Rights",
+      "text": "WPD shall, and shall cause its respective affiliates, to permit CNS and its respective designated representatives, at reasonable times and upon reasonable prior notice to such parties, to review the books and records of WPD and any of its affiliates and to discuss the affairs, finances and condition of such party and any of its affiliates with the officers of such entities and any of their affiliates in relation to their compliance with this section, as applicable.",
+      "expected": {
+        "clauseType": "other",
+        "flags": []
+      },
+      "rationale": "Audit rights: not covered by the playbook."
+    },
+    {
+      "id": "g30",
+      "contract": "FLOTEKINDUSTRIESINCCN_05_09_2019-EX-10.1-SUPPLY AGREEMENT",
+      "cuadCategory": "Audit Rights",
+      "text": "Flotek shall have the right at any time to (i) inspect the facility of FCC in Winter Haven, Florida (the \"Facility\") and any other facility of FCC involved in the production of the Terpene Product, and (ii) audit the books and records of FCC",
+      "expected": {
+        "clauseType": "other",
+        "flags": []
+      },
+      "rationale": "Audit and inspection rights: not covered by the playbook."
+    }
+  ]
+}

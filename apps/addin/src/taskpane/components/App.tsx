@@ -204,6 +204,7 @@ const App: React.FC = () => {
             <Subtitle2>{state.analysis.clauseTypeLabel}</Subtitle2>
             <Caption1 className={styles.muted} block>
               {issueCount(state.analysis.flags.length)} · playbook v{state.analysis.playbook.version}
+              {state.analysis.cached && " · from cache"}
             </Caption1>
           </div>
           {state.analysis.clauseType === "other" && (
@@ -218,7 +219,8 @@ const App: React.FC = () => {
           <div>
             <Subtitle2>Whole-contract review</Subtitle2>
             <Caption1 className={styles.muted} block>
-              {issueCount(state.review.issues.length)} in {state.review.scanned} paragraphs · click an issue to jump to it
+              {issueCount(state.review.issues.length)} in {state.review.scanned} paragraphs
+              {state.review.cachedCount > 0 && ` (${state.review.cachedCount} from cache)`} · click an issue to jump to it
             </Caption1>
           </div>
           {state.review.failed.count > 0 && (
