@@ -1,18 +1,20 @@
 import { createHash } from "node:crypto";
 import {
   SEVERITY_RANK,
+  locateInOriginal,
   type AnalyzeClauseInput,
   type ClauseAnalysis,
   type Playbook,
   type RiskFlag,
 } from "@contract-review/shared";
 import type { ClauseAnalyzer, ModelOutput } from "../llm/analyzer.js";
-import type { PlaybookRepository, ReviewRepository } from "../db/repositories.js";
+import type { PlaybookRepository, PrecedentRepository, ReviewRepository } from "../db/repositories.js";
 
 export interface ReviewDeps {
   playbooks: PlaybookRepository;
   reviews: ReviewRepository;
   analyzer: ClauseAnalyzer;
+  precedents: PrecedentRepository;
 }
 
 export class PlaybookNotFoundError extends Error {
@@ -31,7 +33,7 @@ export async function analyzeClause(deps: ReviewDeps, input: AnalyzeClauseInput)
   const result = await deps.analyzer.analyze(input.text, playbook);
   const latencyMs = Math.round(performance.now() - started);
 
-  const flags = toRiskFlags(result.output, playbook, input.text);
+  const flags = await attachPrecedents(deps.precedents, playbook, input.text, toRiskFlags(result.output, playbook, input.text));
   const clauseType = result.output.clauseType as ClauseAnalysis["clauseType"];
 
   const reviewId = await deps.reviews.insert({
@@ -62,7 +64,8 @@ export async function analyzeClause(deps: ReviewDeps, input: AnalyzeClauseInput)
  * bad at bookkeeping, so we only trust it for judgement:
  *  - severity and title come from the playbook, not the model;
  *  - a rule flagged twice is kept once;
- *  - a quote that is not actually in the clause is replaced with null.
+ *  - a quote that is not actually in the clause is replaced with null, and one that
+ *    is gets the clause's exact characters (Word needs them to find it).
  */
 export function toRiskFlags(output: ModelOutput, playbook: Playbook, clauseText: string): RiskFlag[] {
   const seen = new Set<string>();
@@ -78,7 +81,10 @@ export function toRiskFlags(output: ModelOutput, playbook: Playbook, clauseText:
       ruleTitle: rule.title,
       severity: rule.severity,
       explanation: raw.explanation.trim(),
-      quote: quoteIsInText(raw.quote, clauseText) ? raw.quote.trim() : null,
+      // The clause's own characters (curly quotes etc.), so Word can search for it.
+      quote: locateInOriginal(clauseText, raw.quote)?.text ?? null,
+      preferredLanguage: rule.preferredLanguage,
+      precedents: [], // filled in by attachPrecedents
     });
   }
 
@@ -86,23 +92,27 @@ export function toRiskFlags(output: ModelOutput, playbook: Playbook, clauseText:
 }
 
 /**
- * True if `quote` appears in `text`, ignoring differences Word introduces: curly vs
- * straight quotes and apostrophes, dash variants, non-breaking spaces and runs of
- * whitespace. Phase 3 needs this same normalisation to find the quote in Word.
+ * Retrieval: give every flag the 2 CUAD clauses that best match this clause, searched
+ * within the CUAD categories of the flag's rule. One search per clause type, not per flag.
+ * A type with no CUAD categories (indemnification) searches all of them.
  */
-export function quoteIsInText(quote: string, text: string): boolean {
-  const q = normalizeForMatch(quote);
-  return q.length > 0 && normalizeForMatch(text).includes(q);
-}
-
-export function normalizeForMatch(s: string): string {
-  return s
-    .replace(/[‘’‛′]/g, "'")
-    .replace(/[“”‟″]/g, '"')
-    .replace(/[‐-―−]/g, "-")
-    .replace(/[\s ]+/g, " ")
-    .trim()
-    .toLowerCase();
+export async function attachPrecedents(
+  repo: PrecedentRepository,
+  playbook: Playbook,
+  clauseText: string,
+  flags: RiskFlag[],
+): Promise<RiskFlag[]> {
+  const byType = new Map<string, Promise<RiskFlag["precedents"]>>();
+  return Promise.all(
+    flags.map(async (flag) => {
+      const rule = playbook.rules.find((r) => r.id === flag.ruleId)!;
+      if (!byType.has(rule.clauseType)) {
+        const categories = playbook.clauseTypes.find((t) => t.id === rule.clauseType)?.cuadCategories ?? [];
+        byType.set(rule.clauseType, repo.search(clauseText, categories, 2));
+      }
+      return { ...flag, precedents: await byType.get(rule.clauseType)! };
+    }),
+  );
 }
 
 function sha256(text: string): string {

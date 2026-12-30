@@ -1,4 +1,4 @@
-import { createTRPCClient, httpBatchLink } from "@trpc/client";
+import { createTRPCClient, httpLink } from "@trpc/client";
 // `import type`: only the router's TYPE crosses into the add-in, never server code.
 import type { AppRouter } from "@contract-review/server";
 
@@ -10,7 +10,10 @@ import type { AppRouter } from "@contract-review/server";
  * on port 4000 (see webpack.config.js), so the browser sees a single HTTPS origin.
  */
 export const api = createTRPCClient<AppRouter>({
-  links: [httpBatchLink({ url: "/trpc" })],
+  // httpLink, not httpBatchLink: batching would group the 5 parallel calls of a
+  // whole-document review into one HTTP request that answers only when ALL 5 finish,
+  // so progress would jump in steps of 5 and one slow clause would hold up the rest.
+  links: [httpLink({ url: "/trpc" })],
 });
 
 /** The playbook the pane reviews with. A picker can replace this later. */

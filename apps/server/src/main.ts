@@ -1,6 +1,6 @@
-import { BUNDLED_PLAYBOOKS } from "@contract-review/shared/bundled";
+import { BUNDLED_PLAYBOOKS, BUNDLED_PRECEDENTS } from "@contract-review/shared/bundled";
 import { loadEnv } from "./env.js";
-import { connectMongo, MongoPlaybookRepository, MongoReviewRepository } from "./db/mongo.js";
+import { connectMongo, MongoPlaybookRepository, MongoPrecedentRepository, MongoReviewRepository } from "./db/mongo.js";
 import { ClaudeAnalyzer } from "./llm/claude.js";
 import { createApp } from "./app.js";
 
@@ -17,10 +17,15 @@ async function main() {
     console.log(`Seeded playbook ${playbook.id} v${playbook.version} (${playbook.rules.length} rules)`);
   }
 
+  const precedents = new MongoPrecedentRepository(db);
+  await precedents.upsertMany(BUNDLED_PRECEDENTS); // idempotent seed
+  console.log(`Seeded ${BUNDLED_PRECEDENTS.length} CUAD precedents`);
+
   const app = createApp({
     playbooks,
     reviews: new MongoReviewRepository(db),
     analyzer: new ClaudeAnalyzer(env.CLAUDE_MODEL),
+    precedents,
   });
 
   const server = app.listen(env.PORT, () => {

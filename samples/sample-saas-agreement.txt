@@ -1,0 +1,41 @@
+SOFTWARE AS A SERVICE AGREEMENT
+
+1. Definitions
+
+"Services" means the hosted software platform and related support that Vendor provides to Customer under an Order Form.
+
+2. Fees
+
+Customer shall pay all fees within thirty (30) days of the invoice date. Late payments bear interest at one percent (1%) per month.
+
+3. Term and Renewal
+
+This Agreement begins on the Effective Date and continues for one (1) year. It then renews automatically for successive three (3) year terms unless either party gives notice of non-renewal at least one hundred eighty (180) days before the end of the current term.
+
+4. Termination
+
+Customer may terminate this Agreement at any time for any reason or no reason upon ten (10) days' written notice, and Vendor shall refund all prepaid fees.
+
+5. Intellectual Property
+
+All improvements, feedback, enhancements and derivative works relating to the Services that are developed during the term, whether by Vendor or by Customer, shall be owned exclusively by Customer.
+
+6. Indemnification
+
+Vendor shall defend, indemnify and hold harmless Customer from and against any and all claims, losses and damages of any kind arising out of or relating to this Agreement or the Services, without limitation.
+
+7. Limitation of Liability
+
+IN NO EVENT SHALL VENDOR'S TOTAL LIABILITY EXCEED THREE TIMES THE FEES PAID UNDER THIS AGREEMENT. THE FOREGOING LIMITATION SHALL NOT APPLY TO VENDOR'S INDEMNIFICATION OBLIGATIONS.
+
+8. Assignment
+
+Vendor may not assign this Agreement, including by merger, acquisition or change of control, without Customer's prior written consent, which Customer may withhold in its sole discretion.
+
+9. Non-Competition
+
+During the term and for three (3) years afterwards, Vendor shall not provide similar services to any company that competes with Customer anywhere in the world.
+
+10. Governing Law
+
+This Agreement is governed by the laws of the State of Texas, and the parties submit to the exclusive jurisdiction of the courts of Harris County, Texas.

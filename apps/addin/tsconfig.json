@@ -13,11 +13,11 @@
     "resolveJsonModule": true,
     "forceConsistentCasingInFileNames": true,
     "sourceMap": true,
-    "rootDir": "src",
-    "outDir": "dist",
+    // No rootDir/outDir: webpack decides where output goes. Setting them would forbid
+    // the type-only import of the server's AppRouter, which lives outside src/.
     // Since TypeScript 6, global type packages must be listed. office-js gives us
     // the `Office` and `Word` globals; node gives `module`/`require` for hot reload.
     "types": ["office-js", "node"]
   },
-  "include": ["src"]
+  "include": ["src", "test"]
 }

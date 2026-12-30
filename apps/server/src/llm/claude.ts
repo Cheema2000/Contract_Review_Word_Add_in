@@ -1,13 +1,18 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
-import type { Playbook } from "@contract-review/shared";
+import type { z } from "zod";
+import type { Playbook, PlaybookRule } from "@contract-review/shared";
 import {
   AnalyzerError,
+  RedlineModelOutput,
   buildModelOutputSchema,
+  buildRedlineSystemPrompt,
+  buildRedlineUserMessage,
   buildSystemPrompt,
   buildUserMessage,
   type AnalyzerResult,
   type ClauseAnalyzer,
+  type RedlineResult,
 } from "./analyzer.js";
 
 /**
@@ -22,17 +27,43 @@ export class ClaudeAnalyzer implements ClauseAnalyzer {
     private readonly client = new Anthropic(),
   ) {}
 
-  async analyze(clauseText: string, playbook: Playbook): Promise<AnalyzerResult> {
+  analyze(clauseText: string, playbook: Playbook): Promise<AnalyzerResult> {
+    return this.call({
+      // The playbook prompt is the same for every clause: cache it.
+      system: buildSystemPrompt(playbook),
+      cacheSystem: true,
+      user: buildUserMessage(clauseText),
+      schema: buildModelOutputSchema(playbook),
+    });
+  }
+
+  suggestRedline(clauseText: string, playbook: Playbook, rule: PlaybookRule, explanation: string): Promise<RedlineResult> {
+    return this.call({
+      // Changes per rule and is short, so caching would not pay off.
+      system: buildRedlineSystemPrompt(playbook, rule),
+      cacheSystem: false,
+      user: buildRedlineUserMessage(clauseText, explanation),
+      schema: RedlineModelOutput,
+    });
+  }
+
+  /** One structured-output call to Claude, with our error handling. */
+  private async call<S extends z.ZodType>(req: {
+    system: string;
+    cacheSystem: boolean;
+    user: string;
+    schema: S;
+  }): Promise<{ output: z.infer<S>; model: string; usage: AnalyzerResult["usage"] }> {
     let response;
     try {
       response = await this.client.beta.messages.parse({
         model: this.model,
-        max_tokens: 16_000,
+        max_tokens: 10_000,
         // Legal judgement benefits from thinking. Opus 5.5 defaults to "medium", so set
         // it explicitly. Phase 6 evals will tell us whether a lower level holds quality.
         output_config: {
           effort: "high",
-          format: betaZodOutputFormat(buildModelOutputSchema(playbook)),
+          format: betaZodOutputFormat(req.schema),
         },
         // If Claude declines (rare for contract text), the API reruns the request on a
         // fallback model inside the same call instead of failing.
@@ -41,12 +72,11 @@ export class ClaudeAnalyzer implements ClauseAnalyzer {
         system: [
           {
             type: "text",
-            text: buildSystemPrompt(playbook),
-            // The playbook prompt is the same for every clause: cache it.
-            cache_control: { type: "ephemeral" },
+            text: req.system,
+            ...(req.cacheSystem ? { cache_control: { type: "ephemeral" as const } } : {}),
           },
         ],
-        messages: [{ role: "user", content: buildUserMessage(clauseText) }],
+        messages: [{ role: "user", content: req.user }],
       });
     } catch (err) {
       throw toAnalyzerError(err);
@@ -63,7 +93,7 @@ export class ClaudeAnalyzer implements ClauseAnalyzer {
     }
 
     return {
-      output: response.parsed_output,
+      output: response.parsed_output as z.infer<S>,
       model: response.model, // may differ from this.model if a fallback ran
       usage: {
         inputTokens: response.usage.input_tokens,

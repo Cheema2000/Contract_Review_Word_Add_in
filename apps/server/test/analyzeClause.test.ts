@@ -2,61 +2,25 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
 import { TRPCError } from "@trpc/server";
-import { BUNDLED_PLAYBOOKS } from "@contract-review/shared/bundled";
-import type { Playbook } from "@contract-review/shared";
-import { appRouter } from "../src/index.js";
 import { createApp } from "../src/app.js";
-import { MemoryPlaybookRepository, MemoryReviewRepository } from "../src/db/memory.js";
-import {
-  AnalyzerError,
-  buildModelOutputSchema,
-  buildSystemPrompt,
-  type AnalyzerResult,
-  type ClauseAnalyzer,
-  type ModelOutput,
-} from "../src/llm/analyzer.js";
-import { quoteIsInText } from "../src/review/analyzeClause.js";
-
-const PLAYBOOK = BUNDLED_PLAYBOOKS[0]!;
+import { AnalyzerError, buildModelOutputSchema, buildSystemPrompt } from "../src/llm/analyzer.js";
+import { PLAYBOOK, setup } from "./fakes.js";
 
 // Word typically uses curly apostrophes, which is exactly what trips up naive matching.
 const CLAUSE =
   "IN NO EVENT SHALL VENDOR’S TOTAL LIABILITY EXCEED THREE TIMES (3X) THE FEES PAID UNDER THIS AGREEMENT. " +
   "Customer may recover all damages, including lost profits.";
 
-/** Returns a canned answer and records what it was asked. */
-class FakeAnalyzer implements ClauseAnalyzer {
-  calls: { text: string; playbook: Playbook }[] = [];
-  constructor(private readonly respond: () => ModelOutput | Promise<ModelOutput>) {}
-  async analyze(text: string, playbook: Playbook): Promise<AnalyzerResult> {
-    this.calls.push({ text, playbook });
-    return {
-      output: await this.respond(),
-      model: "fake-model",
-      usage: { inputTokens: 100, outputTokens: 50, cacheReadTokens: 0 },
-    };
-  }
-}
-
-function setup(respond: () => ModelOutput | Promise<ModelOutput>) {
-  const playbooks = new MemoryPlaybookRepository();
-  void playbooks.upsert(PLAYBOOK);
-  const reviews = new MemoryReviewRepository();
-  const analyzer = new FakeAnalyzer(respond);
-  const ctx = { playbooks, reviews, analyzer };
-  return { ...ctx, caller: appRouter.createCaller(ctx) };
-}
-
 describe("review.analyzeClause", () => {
   it("returns flags with severity and title from the playbook, high severity first", async () => {
-    const { caller } = setup(() => ({
+    const { caller } = setup({ analyze: () => ({
       clauseType: "limitation_of_liability",
       flags: [
         { ruleId: "LOL-03", explanation: "Lost profits are recoverable.", quote: "including lost profits" },
         // Straight apostrophe here, curly in the clause: must still match.
         { ruleId: "LOL-02", explanation: "Cap is 3x fees.", quote: "VENDOR'S TOTAL LIABILITY EXCEED THREE TIMES (3X)" },
       ],
-    }));
+    }) });
 
     const result = await caller.review.analyzeClause({ text: CLAUSE, playbookId: "vendor-saas" });
 
@@ -68,32 +32,55 @@ describe("review.analyzeClause", () => {
       ["LOL-03", "medium"],
     ]);
     expect(result.flags[0]!.ruleTitle).toBe("Cap no higher than 12 months' fees");
-    expect(result.flags[0]!.quote).not.toBeNull();
+    // Returned in the clause's own characters (curly apostrophe), so Word can find it.
+    expect(result.flags[0]!.quote).toBe("VENDOR\u2019S TOTAL LIABILITY EXCEED THREE TIMES (3X)");
+  });
+
+  it("cites the rule's preferred language and up to 2 CUAD precedents from the rule's categories", async () => {
+    const { caller } = setup({ analyze: () => ({
+      clauseType: "limitation_of_liability",
+      flags: [{ ruleId: "LOL-02", explanation: "Cap is 3x fees.", quote: "THREE TIMES (3X)" }],
+    }) });
+    const [flag] = (await caller.review.analyzeClause({ text: CLAUSE, playbookId: "vendor-saas" })).flags;
+
+    expect(flag!.preferredLanguage).toBe(PLAYBOOK.rules.find((r) => r.id === "LOL-02")!.preferredLanguage);
+    expect(flag!.precedents.length).toBeGreaterThan(0);
+    expect(flag!.precedents.length).toBeLessThanOrEqual(2);
+    for (const p of flag!.precedents) expect(["Cap On Liability", "Uncapped Liability"]).toContain(p.category);
+  });
+
+  it("searches every category for a clause type CUAD doesn't cover (indemnification)", async () => {
+    const { caller } = setup({ analyze: () => ({
+      clauseType: "indemnification",
+      flags: [{ ruleId: "IND-01", explanation: "Indemnity is capped.", quote: "TOTAL LIABILITY" }],
+    }) });
+    const [flag] = (await caller.review.analyzeClause({ text: CLAUSE, playbookId: "vendor-saas" })).flags;
+    expect(flag!.precedents.length).toBeGreaterThan(0);
   });
 
   it("replaces a quote that is not in the clause with null", async () => {
-    const { caller } = setup(() => ({
+    const { caller } = setup({ analyze: () => ({
       clauseType: "limitation_of_liability",
       flags: [{ ruleId: "LOL-02", explanation: "Cap too high.", quote: "liability shall be unlimited" }],
-    }));
+    }) });
     const result = await caller.review.analyzeClause({ text: CLAUSE, playbookId: "vendor-saas" });
     expect(result.flags[0]!.quote).toBeNull();
   });
 
   it("keeps a rule flagged twice only once", async () => {
-    const { caller } = setup(() => ({
+    const { caller } = setup({ analyze: () => ({
       clauseType: "limitation_of_liability",
       flags: [
         { ruleId: "LOL-02", explanation: "First.", quote: "THREE TIMES" },
         { ruleId: "LOL-02", explanation: "Duplicate.", quote: "THREE TIMES" },
       ],
-    }));
+    }) });
     const result = await caller.review.analyzeClause({ text: CLAUSE, playbookId: "vendor-saas" });
     expect(result.flags).toHaveLength(1);
   });
 
   it("saves the review with its playbook version, hash and usage", async () => {
-    const { caller, reviews } = setup(() => ({ clauseType: "other", flags: [] }));
+    const { caller, reviews } = setup({ analyze: () => ({ clauseType: "other", flags: [] }) });
     const result = await caller.review.analyzeClause({ text: CLAUSE, playbookId: "vendor-saas" });
 
     expect(result.clauseTypeLabel).toBe("Other");
@@ -106,32 +93,32 @@ describe("review.analyzeClause", () => {
   });
 
   it("uses the newest version of the playbook", async () => {
-    const { caller, playbooks, analyzer } = setup(() => ({ clauseType: "other", flags: [] }));
+    const { caller, playbooks, analyzer } = setup({ analyze: () => ({ clauseType: "other", flags: [] }) });
     await playbooks.upsert({ ...PLAYBOOK, version: 2 });
     const result = await caller.review.analyzeClause({ text: CLAUSE, playbookId: "vendor-saas" });
     expect(result.playbook.version).toBe(2);
-    expect(analyzer.calls[0]!.playbook.version).toBe(2);
+    expect(analyzer.analyzeCalls[0]!.playbook.version).toBe(2);
   });
 
   it("rejects a selection that is too short, without calling the model", async () => {
-    const { caller, analyzer } = setup(() => ({ clauseType: "other", flags: [] }));
+    const { caller, analyzer } = setup({ analyze: () => ({ clauseType: "other", flags: [] }) });
     await expect(caller.review.analyzeClause({ text: "Short.", playbookId: "vendor-saas" })).rejects.toMatchObject({
       code: "BAD_REQUEST",
     });
-    expect(analyzer.calls).toHaveLength(0);
+    expect(analyzer.analyzeCalls).toHaveLength(0);
   });
 
   it("returns NOT_FOUND for an unknown playbook", async () => {
-    const { caller } = setup(() => ({ clauseType: "other", flags: [] }));
+    const { caller } = setup({ analyze: () => ({ clauseType: "other", flags: [] }) });
     await expect(caller.review.analyzeClause({ text: CLAUSE, playbookId: "nope" })).rejects.toMatchObject({
       code: "NOT_FOUND",
     });
   });
 
   it("maps model errors to friendly tRPC errors", async () => {
-    const { caller } = setup(() => {
+    const { caller } = setup({ analyze: () => {
       throw new AnalyzerError("Too many requests to Claude.", "rate_limit");
-    });
+    } });
     const err = await caller.review.analyzeClause({ text: CLAUSE, playbookId: "vendor-saas" }).catch((e) => e);
     expect(err).toBeInstanceOf(TRPCError);
     expect(err.code).toBe("TOO_MANY_REQUESTS");
@@ -163,25 +150,16 @@ describe("system prompt", () => {
   });
 });
 
-describe("quoteIsInText", () => {
-  it("ignores curly quotes, dashes and extra whitespace", () => {
-    expect(quoteIsInText(`Vendor's  fees – annual`, `the Vendor’s fees - annual`)).toBe(true);
-  });
-  it("rejects an empty quote", () => {
-    expect(quoteIsInText("  ", "anything")).toBe(false);
-  });
-});
-
 describe("HTTP: the add-in's view of the API", () => {
   let server: Server;
   let base: string;
 
   beforeEach(async () => {
-    const { playbooks, reviews, analyzer } = setup(() => ({
+    const { playbooks, reviews, analyzer, precedents } = setup({ analyze: () => ({
       clauseType: "limitation_of_liability",
       flags: [{ ruleId: "LOL-02", explanation: "Cap is 3x fees.", quote: "THREE TIMES (3X)" }],
-    }));
-    server = createApp({ playbooks, reviews, analyzer }).listen(0);
+    }) });
+    server = createApp({ playbooks, reviews, analyzer, precedents }).listen(0);
     await new Promise((resolve) => server.once("listening", resolve));
     base = `http://localhost:${(server.address() as AddressInfo).port}`;
   });
